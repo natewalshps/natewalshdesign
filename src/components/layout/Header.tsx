@@ -1,10 +1,17 @@
 import { useEffect, useId, useRef, useState } from "react"
 import { NavLink, useLocation } from "react-router-dom"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { ease } from "@/lib/motion"
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from "motion/react"
 import { cn } from "@/lib/utils"
 import { Logo } from "@/components/site/Logo"
 import { getContent } from "@/lib/content"
+import { duration, ease } from "@/lib/motion"
+import { useFluidHover } from "@/components/smoothui/lib/use-fluid-hover"
 
 const links = [
   { to: "/work", label: "Work" },
@@ -14,6 +21,8 @@ const links = [
 
 /** Tailwind's `sm` breakpoint — the inline nav takes over from here up. */
 const DESKTOP_QUERY = "(min-width: 40rem)"
+/** Scroll depth before the header may hide on scroll-down (px). */
+const HIDE_AFTER = 120
 
 /** Two bars that cross into an X when the menu is open. */
 function MenuIcon({ open }: { open: boolean }) {
@@ -39,13 +48,50 @@ export function Header() {
   const headerRef = useRef<HTMLElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const hover = useFluidHover(navRef, { axis: "x", gapClick: false })
+  const { registerItem } = hover
+  // Rect of the hovered link (container space). The highlight stays mounted
+  // and fades/glides between links.
+  const hoverRect =
+    hover.isMeasured && hover.activeIndex !== null ? (hover.itemRects[hover.activeIndex] ?? null) : null
+  // Glide only between links: entering from outside places the pill (no travel)
+  // and fades it in.
+  const wasHovering = useRef(false)
+  const entering = hoverRect !== null && !wasHovering.current
+  useEffect(() => {
+    wasHovering.current = hoverRect !== null
+  })
+  // Register the links once per mount. NavLink composes its ref, so a ref
+  // callback re-fires every render; each call re-measures and re-renders.
+  useEffect(() => {
+    const items = navRef.current?.querySelectorAll<HTMLElement>(":scope > a") ?? []
+    items.forEach((el, i) => registerItem(i, el))
+    return () => items.forEach((_, i) => registerItem(i, null))
+  }, [registerItem])
+
+  // Hide on scroll down, return on scroll up (SmoothUI floating-navbar), so
+  // long reads get the whole screen. Never while near the top, while the
+  // menu is open, while focus is inside the header, or with reduced motion.
+  const [hidden, setHidden] = useState(false)
+  const [focusWithin, setFocusWithin] = useState(false)
+  const { scrollY } = useScroll()
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? y
+    if (reduce || open || focusWithin || y < HIDE_AFTER) setHidden(false)
+    else if (y > prev + 2) setHidden(true)
+    else if (y < prev - 2) setHidden(false)
+  })
+  const shown = !hidden || open || focusWithin
 
   const email = getContent("contact.email", "natewalshdesign@gmail.com")
   const linkedin = getContent("contact.linkedin", "https://www.linkedin.com/in/natewalsh")
 
-  // Close on navigation (covers back/forward as well as link taps).
+  // Close on navigation (covers back/forward as well as link taps), and
+  // bring the header back for the new page.
   useEffect(() => {
     setOpen(false)
+    setHidden(false)
   }, [pathname])
 
   // Close if the viewport grows past the mobile breakpoint.
@@ -94,7 +140,17 @@ export function Header() {
   }, [open])
 
   return (
-    <header ref={headerRef} className="pointer-events-none fixed inset-x-0 top-4 z-50 px-page">
+    <motion.header
+      ref={headerRef}
+      className="pointer-events-none fixed inset-x-0 top-4 z-50 px-page"
+      initial={false}
+      animate={{ y: shown ? 0 : "calc(-100% - 24px)" }}
+      transition={{ duration: reduce ? 0 : duration.base, ease: ease.standard }}
+      onFocus={() => setFocusWithin(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusWithin(false)
+      }}
+    >
       <AnimatePresence>
         {open && (
           <motion.div
@@ -119,20 +175,58 @@ export function Header() {
             </span>
           </NavLink>
 
-          <nav aria-label="Main" className="hidden items-center gap-5 sm:flex">
+          {/* Desktop nav. Hover: SmoothUI's fluid hover (useFluidHover) drives
+              a highlight that glides between links, over our .roll
+              text roll. Active: an accent dot that slides to the new route. */}
+          <nav
+            ref={navRef}
+            aria-label="Main"
+            className="relative -mr-2.5 hidden items-center sm:flex"
+            {...hover.handlers}
+          >
+            <motion.div
+              aria-hidden="true"
+              data-slot="nav-hover-highlight"
+              className="pointer-events-none absolute top-0 left-0 rounded-full bg-foreground/[0.06]"
+              initial={false}
+              animate={
+                hoverRect
+                  ? { opacity: 1, x: hoverRect.left, y: hoverRect.top, width: hoverRect.width, height: hoverRect.height }
+                  : { opacity: 0 }
+              }
+              transition={{
+                duration: reduce || entering ? 0 : duration.fast,
+                ease: ease.out,
+                opacity: { duration: reduce ? 0 : duration.press },
+              }}
+            />
             {links.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 className={({ isActive }) =>
                   cn(
-                    "roll text-[15px] font-semibold uppercase tracking-[-0.01em]",
+                    "roll-host relative flex items-center px-2.5 py-2.5 text-[15px] font-semibold uppercase tracking-[-0.01em] transition-opacity",
                     !isActive && "opacity-70 hover:opacity-100"
                   )
                 }
               >
-                <span>{link.label}</span>
-                <span aria-hidden="true">{link.label}</span>
+                {({ isActive }) => (
+                  <>
+                    <span className="roll relative">
+                      <span>{link.label}</span>
+                      <span aria-hidden="true">{link.label}</span>
+                    </span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-dot"
+                        aria-hidden="true"
+                        className="absolute bottom-1 left-1/2 -ml-[2.5px] size-[5px] rounded-full bg-accent"
+                        transition={{ duration: reduce ? 0 : duration.base, ease: ease.standard }}
+                      />
+                    )}
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -214,6 +308,6 @@ export function Header() {
           )}
         </AnimatePresence>
       </div>
-    </header>
+    </motion.header>
   )
 }

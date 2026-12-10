@@ -126,7 +126,9 @@
     display: block;
     transition: transform 0.45s var(--ease-roll);
   }
-  .roll:hover > span {
+  .roll:hover > span,
+  .roll-host:hover .roll > span,
+  .roll-host:focus-visible .roll > span {
     transform: translateY(-100%);
   }
 

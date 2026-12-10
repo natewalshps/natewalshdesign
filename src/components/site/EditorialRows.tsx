@@ -1,7 +1,13 @@
-import { Link } from "react-router-dom"
+import { Suspense, useState, type MouseEvent } from "react"
+import { Link, useNavigate } from "react-router-dom"
 import { Lock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { CaseStudy } from "@/lib/types"
+import { hasPrivateAccess } from "@/lib/private-access"
+import {
+  LazyPrivateAccessDialog,
+  preloadPrivateAccessDialog,
+} from "@/components/site/private-access-dialog.lazy"
 import "./EditorialRows.css"
 
 export type RowCaseStudy = CaseStudy & { gated?: boolean }
@@ -18,14 +24,31 @@ const PLACEHOLDERS = [
  * One case study as a full-width editorial row: copy + client meta on the
  * left, a dashed gutter, and the cover on the right (stacked on mobile).
  * Gated client demos link to /work/private/:slug and carry a lock icon.
+ * Until the visitor has unlocked private demos, clicking one opens the
+ * password modal in place instead of navigating.
  */
-function Row({ cs, index }: { cs: RowCaseStudy; index: number }) {
+function Row({
+  cs,
+  index,
+  onGatedClick,
+}: {
+  cs: RowCaseStudy
+  index: number
+  onGatedClick: (cs: RowCaseStudy, e: MouseEvent<HTMLAnchorElement>) => void
+}) {
   const to = cs.gated ? `/work/private/${cs.slug}` : `/work/${cs.slug}`
   const isLogo = /logo\.(png|svg)$/i.test(cs.coverImageUrl)
   const fit = cs.coverFit ?? (isLogo ? "contain" : "cover")
 
   return (
-    <Link to={to} className="editorial-row">
+    <Link
+      to={to}
+      className="editorial-row"
+      onClick={cs.gated ? (e) => onGatedClick(cs, e) : undefined}
+      onPointerEnter={cs.gated ? preloadPrivateAccessDialog : undefined}
+      onFocus={cs.gated ? preloadPrivateAccessDialog : undefined}
+      aria-haspopup={cs.gated && !hasPrivateAccess() ? "dialog" : undefined}
+    >
       <div className="editorial-row__content">
         <div className="editorial-row__copy">
           <h3 className="editorial-row__title">{cs.name}</h3>
@@ -64,11 +87,39 @@ function Row({ cs, index }: { cs: RowCaseStudy; index: number }) {
 }
 
 export function EditorialRows({ caseStudies }: { caseStudies: RowCaseStudy[] }) {
+  const navigate = useNavigate()
+  // Target stays set while the modal animates out, so its title doesn't flip.
+  const [target, setTarget] = useState<RowCaseStudy | null>(null)
+  const [open, setOpen] = useState(false)
+
+  function onGatedClick(cs: RowCaseStudy, e: MouseEvent<HTMLAnchorElement>) {
+    // Let modified clicks (new tab/window) through; the gate on that page asks.
+    if (hasPrivateAccess() || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+    e.preventDefault()
+    setTarget(cs)
+    setOpen(true)
+  }
+
   return (
-    <div className="editorial-rows">
-      {caseStudies.map((cs, i) => (
-        <Row key={cs.slug} cs={cs} index={i} />
-      ))}
-    </div>
+    <>
+      <div className="editorial-rows">
+        {caseStudies.map((cs, i) => (
+          <Row key={cs.slug} cs={cs} index={i} onGatedClick={onGatedClick} />
+        ))}
+      </div>
+      {target && (
+        <Suspense fallback={null}>
+          <LazyPrivateAccessDialog
+            open={open}
+            caseStudyName={target?.name}
+            onOpenChange={setOpen}
+            onUnlock={() => {
+              setOpen(false)
+              if (target) navigate(`/work/private/${target.slug}`)
+            }}
+          />
+        </Suspense>
+      )}
+    </>
   )
 }

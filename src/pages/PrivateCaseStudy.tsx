@@ -35,7 +35,7 @@ export function PrivateCaseStudy() {
   }
 
   return (
-    <PasswordGate>
+    <PasswordGate caseStudyName={caseStudy.name}>
       <CaseStudyDetail
         caseStudy={caseStudy}
         banner={
