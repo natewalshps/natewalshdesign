@@ -2,7 +2,7 @@
 
 **Goal:** Use [SmoothUI](https://smoothui.dev) components and blocks, animated with `motion`, for heroes, navigation, buttons, footer and section patterns — without losing the visual system and interaction decisions already made (INSTRUCTIONS.md §5).
 
-**Status:** Phases 0–2 done. Next is Phase 3 (navigation). No SmoothUI registry items installed; button and footer behavior were ported (see Phases 1–2).
+**Status:** Phases 0–3 done. Next is Phase 4 (heroes and text motion). Registry items installed: `dialog` and `lib` (the private-demo password modal and the nav's hover hook use them). Button, footer and header behavior were ported (see Phases 1–3).
 
 ---
 
@@ -130,6 +130,14 @@ Each phase is its own PR with before/after screenshots. The site stays shippable
 - Pull a header block into `smoothui/` as reference only.
 - Port into `Header.tsx`: active-link `layoutId` indicator, hover treatment (or keep our `.roll` text roll), staggered mobile-panel items using `motion.ts` tokens.
 - Regression-test keyboard: Tab cycles, Escape closes and returns focus, scroll lock releases.
+
+**Done.** Grafted into `Header.tsx`. The existing a11y logic (focus trap, Escape, scroll lock, focus return) is unchanged.
+- **Hover:** SmoothUI's `useFluidHover` hook (from `lib`) tracks the nearest link. A soft pill (`bg-foreground/[0.06]`) glides between links on `ease.out` / `duration.fast` and fades out when the pointer leaves. Our `.roll` text roll still plays on top; `.roll-host` lets the whole link padding trigger it.
+- **Active link:** a 5px accent dot under the current route, shared through `layoutId`, slides to the new link on navigation (`duration.base`, `ease.standard`).
+- **Scroll:** the header hides on scroll down and returns on scroll up (SmoothUI floating-navbar behavior). It never hides within 120px of the top, while the mobile menu is open, while focus is inside the header, or under reduced motion.
+- **Not used:** the `fluid-hover-highlight` component. React Router's `NavLink` re-runs ref callbacks every render, and each call made the hook re-measure, which looped renders (~190/s) and kept the highlight stuck at opacity 0. Links are now registered once in an effect, and the highlight is a small always-mounted `motion.div` in `Header.tsx`.
+- **Verified:** 14 Playwright checks pass: active dot placement and slide, highlight appears, glides and fades out, text roll still plays, hide on scroll down / show on scroll up / show on focus, reduced motion never hides, mobile menu focus-in, header stays while menu is open, Escape closes and returns focus. Screenshots match the baseline exactly except the new active dot (23 px per desktop page); mobile is unchanged.
+- **Bundle:** JS 488.04 → 494.10 kB (gzip 158.09). The dialog chunk stays lazy..
 
 ### Phase 4: Heroes and text motion
 - Add SmoothUI text-animation primitives. Rebuild `Hero.tsx` headline entry with them.

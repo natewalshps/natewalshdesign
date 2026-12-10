@@ -16,7 +16,9 @@ Then install it with whichever of these works where you are:
 - `npx shadcn@latest add @smoothui/<name>`: also contacts ui.shadcn.com, which the cloud environment doesn't allow.
 - By hand (always works): fetch `https://smoothui.dev/r/<name>.json` and each registry dependency it lists, write every `files[].content` to `src/<target>`, then `npm i` its `dependencies`. `dialog` and `lib` were installed this way.
 
-**Installed so far:** `dialog` (+ `lib`). Used by `src/components/site/PrivateAccessDialog.tsx`.
+**Installed so far:** `dialog` (+ `lib`). `dialog` is used by `src/components/site/PrivateAccessDialog.tsx`; `lib/use-fluid-hover.ts` drives the desktop nav highlight in `src/components/layout/Header.tsx`.
+
+**Gotcha:** don't pass `registerItem` through a `NavLink` `ref`. NavLink re-runs ref callbacks every render, each call re-measures, and renders loop. Register items in an effect instead (see `Header.tsx`).
 
 **Local edits to registry code:** `lib/animation.ts` points `EASE_OUT`, `EASE_IN_OUT` and `OVERLAY_TRANSITION` at `@/lib/motion`, so SmoothUI components run on the site's curves. Keep that edit if `lib` is ever pulled again.
 
