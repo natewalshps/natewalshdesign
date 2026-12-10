@@ -1,0 +1,135 @@
+# SmoothUI Adoption Plan
+
+**Goal:** Use [SmoothUI](https://smoothui.dev) components and blocks, animated with `motion`, for heroes, navigation, buttons, footer and section patterns — without losing the visual system and interaction decisions already made (INSTRUCTIONS.md §5).
+
+**Status:** Draft for review. Nothing installed yet.
+
+---
+
+## 1. Starting point: this is an adoption, not a migration
+
+The site already runs the stack SmoothUI is built for:
+
+| SmoothUI needs | We have |
+|---|---|
+| React 19 | `react@19.2` |
+| Tailwind CSS v4 | `tailwindcss@4.3` via `@tailwindcss/vite` |
+| shadcn/ui setup (`components.json`, `cn`, CSS-variable tokens) | Yes: `new-york` style, `@/components/ui`, `@/lib/utils` |
+| `motion` | `motion@13.1`, already used in 11 files via `motion/react` |
+
+SmoothUI is distributed as a **shadcn registry** (`@smoothui/<name>`, served from `https://smoothui.dev/r/{name}.json`). Components are **copied into the repo as source**, not installed as a black-box package. That matches the "own the code" rationale in INSTRUCTIONS.md §6, and it's what makes it possible to keep our styling: every component becomes ours to restyle.
+
+**Key principle:** SmoothUI supplies *motion behavior and structure*. Our tokens, type, spacing and easing win every conflict. Pull a component in, then make it ours. Don't bend the site toward SmoothUI's demo look.
+
+---
+
+## 2. Decisions to keep (the guardrails)
+
+Everything new is checked against this list before merge.
+
+| Decision | Source of truth | How it's kept |
+|---|---|---|
+| Near-black `#111214` / off-white `#F6F5F2`, light-first, near-black hero band on Home | `src/index.css` `:root` / `.dark` | No SmoothUI CSS may define color. Components only use `bg-background`, `text-foreground`, `bg-primary`, etc. Hard-coded colors (`bg-zinc-900`, `text-white`, gradients) are swapped for tokens on import. |
+| One restrained accent (teal placeholder) used only for links, tags, CTAs, focus ring | `--accent`, `--ring` | Remove decorative accent use (glows, gradient text, orbs) from blocks. |
+| Two families: Montserrat display, Hind body | `--font-display`, `--font-sans` | Replace any `font-*` utilities a block ships with `font-display` / `font-sans`. |
+| Shared page gutter | `--page-x` / `px-page` | Blocks' `container mx-auto px-4` → `px-page`, so new sections line up with the header and editorial rows. |
+| Radius scale | `--radius` (0.5rem) | Keep `rounded-md/lg` mapped to tokens; strip `rounded-full` pills except where already used (header pill). |
+| Signature easing `cubic-bezier(0.65, 0, 0.35, 1)` + page ease `[0.22, 1, 0.36, 1]` + roll ease `(0.7, 0, 0.2, 1)` | Spread across `Header.tsx`, `Loader.tsx`, `PageTransition.tsx`, `index.css` | **New:** centralize into `src/lib/motion.ts` (§4, Phase 0) and replace SmoothUI's default springs/eases with these tokens. |
+| Restraint: motion supports hierarchy, never blocks content or scroll | INSTRUCTIONS.md §5 | Per-component review: no autoplay loops in reading areas, no scroll-jacking, entry animations ≤ ~600ms. |
+| `prefers-reduced-motion` respected everywhere | `useReducedMotion()` in 5 components, CSS media query | Every SmoothUI import gets a reduced-motion check; add `<MotionConfig reducedMotion="user">` at the app root as a safety net. |
+| Accessible mobile nav: focus trap, Escape to close, scroll lock, focus return | `Header.tsx` | Not negotiable. If a SmoothUI header block lacks these, we keep our logic and borrow only its animation. |
+| Bespoke signature pieces: Home hero (curtain columns + dot matrix), Loader column wipe, Marquee, EditorialRows, ScrollText word reveal | `src/components/site/*` | Kept. These are the site's identity. SmoothUI isn't asked to replace them. |
+| Content from Notion via `getContent()` / `content.json` | `src/lib/content.ts` | Blocks get their copy from props wired to `getContent`. No hard-coded marketing copy. |
+
+---
+
+## 3. Component mapping
+
+Candidate SmoothUI items are from the public registry (header blocks 1–6, footer blocks 1–4, hero blocks, SmoothButton and text-animation primitives). **Exact item names must be confirmed** with `npx shadcn@latest search @smoothui` before Phase 1. smoothui.dev wasn't reachable from the environment this plan was written in.
+
+| Site piece | Current file | Approach | SmoothUI candidates |
+|---|---|---|---|
+| **Buttons / CTAs** | `ui/button.tsx` (shadcn cva) | **Adopt.** Bring in SmoothButton's press/hover motion. Keep our `Button` API (`variant`, `size`, `asChild`) so call sites don't change. | `smooth-button` |
+| **Header / nav** | `layout/Header.tsx` (floating pill, hamburger → panel, full a11y) | **Graft, don't replace.** Use a SmoothUI header block as reference for link hover states, active-link indicator (shared `layoutId` underline) and panel stagger. Keep our state, focus, scroll-lock and breakpoint logic. | Header blocks (e.g. "modern navigation header") |
+| **Footer** | `layout/Footer.tsx` (single row, email + LinkedIn) | **Adopt + restyle.** The minimal single-row footer is closest to what we have. Optionally move to a larger editorial footer with a big "Let's talk" CTA. | Footer 4 (minimal single-row), Footer 1 (simple) |
+| **Interior page heroes** | `site/Hero.tsx` (Work, About, Contact) | **Adopt** SmoothUI text-animation primitives for headline entry (per-word/line reveal). Strip gradient text and background effects. | Hero blocks, animated text primitives |
+| **Home hero** | `site/HomeHero.tsx` | **Keep.** Optionally swap the inner headline reveal for a SmoothUI text primitive *only* if it reduces our code and matches `WordReveal`. | — |
+| **Case study cards** | `site/CaseStudyCard.tsx` | **Evaluate.** Use a SmoothUI image/card hover-reveal if it beats our current hover (dek + pillar tag reveal). | Card / image-reveal components |
+| **Pillar tags, badges** | `ui/badge.tsx`, `site/PillarTag.tsx` | **Leave.** Static elements. Motion would add noise. | — |
+| **Contact** | `pages/Contact.tsx` | **Small adopt.** Copy-email-to-clipboard interaction with animated confirmation. | Copy/clipboard-style button, if available |
+| **Page transitions** | `layout/PageTransition.tsx` | **Keep**, and fix: `exit` never runs today because there's no `AnimatePresence` keyed on route. | — |
+| **Loader, Marquee, EditorialRows, ScrollText, Parallax** | `site/*` | **Keep.** | — |
+
+---
+
+## 4. Phased rollout
+
+Each phase is its own PR with before/after screenshots. The site stays shippable after every phase.
+
+### Phase 0: Foundations (no visual change)
+1. **Network access:** allow `smoothui.dev` in whatever environment runs the CLI. It's blocked in the current cloud environment.
+2. **Register the registry** in `components.json`:
+   ```json
+   "registries": { "@smoothui": "https://smoothui.dev/r/{name}.json" }
+   ```
+3. **Motion tokens:** create `src/lib/motion.ts` exporting `ease.standard` `[0.65,0,0.35,1]`, `ease.page` `[0.22,1,0.36,1]`, `ease.roll` `[0.7,0,0.2,1]`, `duration.{fast: .3, base: .45, slow: .9}`, plus a shared `reveal` variant. Refactor `Header`, `Loader` and `PageTransition` to import from it. This is the "retain decisions" anchor: every SmoothUI component gets wired to these tokens.
+4. **Global reduced motion:** wrap the app in `<MotionConfig reducedMotion="user" transition={{ ease: ease.standard }}>` in `App.tsx`.
+5. **Baseline:** Playwright screenshots of `/`, `/work`, `/work/:slug`, `/about`, `/contact` at mobile and desktop, plus bundle size from `vite build`.
+6. **Folder convention:** install SmoothUI source to `src/components/smoothui/` (via `--path` or an alias), so its origin stays obvious and our `ui/` primitives stay clean.
+
+### Phase 1: Buttons
+- `npx shadcn@latest add @smoothui/smooth-button` and diff it against `ui/button.tsx`.
+- Merge its motion (`whileTap`, hover) into our `Button`, keeping our cva variants and tokens. One button component, not two.
+- Check: focus-visible ring, `asChild` links still work, reduced motion = no scale.
+
+### Phase 2: Footer
+- Pull in the minimal footer block, restyle to tokens and `px-page`, wire to `getContent("contact.*")`.
+- Decide whether to grow it into an editorial "Let's work together" CTA footer (design call, see §6).
+
+### Phase 3: Navigation
+- Pull a header block into `smoothui/` as reference only.
+- Port into `Header.tsx`: active-link `layoutId` indicator, hover treatment (or keep our `.roll` text roll), staggered mobile-panel items using `motion.ts` tokens.
+- Regression-test keyboard: Tab cycles, Escape closes and returns focus, scroll lock releases.
+
+### Phase 4: Heroes and text motion
+- Add SmoothUI text-animation primitives. Rebuild `Hero.tsx` headline entry with them.
+- Compare against `ScrollText`'s `WordReveal`. Keep whichever is smaller and better; don't ship two word-reveal systems.
+- Home hero is untouched except, optionally, the headline primitive.
+
+### Phase 5: Section patterns
+- Case study card hover, contact copy-email, any SmoothUI patterns that replace custom code one-for-one.
+- Fix `PageTransition` exit animations (`AnimatePresence mode="wait"` keyed on `pathname`).
+
+### Phase 6: QA and docs
+- Visual diff against the Phase 0 baseline. Lighthouse (CLS, TBT), bundle-size delta, axe scan, reduced-motion pass.
+- Update INSTRUCTIONS.md §6 (stack table: "shadcn/ui + SmoothUI registry, motion") and README stack line ("Framer Motion" → "motion").
+
+---
+
+## 5. Per-component import checklist
+
+Run this every time a SmoothUI item is added:
+
+- [ ] Installed into `src/components/smoothui/` and the diff reviewed (registry items can pull extra npm deps; note each one)
+- [ ] All colors → our tokens; no raw palette classes, gradients or glows
+- [ ] Fonts → `font-display` / `font-sans`; spacing → `px-page` where it's page-level
+- [ ] Easing/duration → `src/lib/motion.ts`; springs only where physically meaningful (press, drag)
+- [ ] Reduced motion: renders final state with no movement
+- [ ] Keyboard and screen reader: focus visible, no `aria-hidden` on real content, animated text still readable as one string
+- [ ] Copy comes from props / `getContent`, not hard-coded
+- [ ] `npm run build` and `npm run lint` clean; bundle delta noted in PR
+
+---
+
+## 6. Risks and open questions
+
+| Item | Note / recommendation |
+|---|---|
+| **Visual dilution** | SmoothUI demos lean on gradients, orbs and glow. Risk: the site starts to look like a component library showcase. Mitigation: the §2 guardrails, plus taking motion *behavior* over *look*. |
+| **Duplicate systems** | Two buttons, two word-reveals, two easing sets. Mitigation: merge into existing components; `motion.ts` is the single easing source. |
+| **Header regression** | Our header has a11y logic SmoothUI blocks may not. Mitigation: graft only (Phase 3). |
+| **Bundle weight** | `motion` is already paid for. Watch any extra deps that registry items pull in. |
+| **Registry drift** | Copied source won't auto-update. That's intentional; re-pull deliberately if a fix lands upstream. |
+| **Accent color still TBD** (INSTRUCTIONS §9) | Settle it before Phase 1, since buttons and CTAs are where it shows. |
+| **Footer ambition** | Keep the minimal row, or move to a larger editorial CTA footer? Recommend the larger one. It's a strong closing moment for a hiring-manager audience. |
+| **Exact component names** | Confirm via `npx shadcn@latest search @smoothui` once `smoothui.dev` is reachable. The mapping in §3 assumes header/footer/hero blocks, SmoothButton and text primitives exist as described in the public registry. |
