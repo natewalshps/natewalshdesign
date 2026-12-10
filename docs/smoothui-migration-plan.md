@@ -2,7 +2,7 @@
 
 **Goal:** Use [SmoothUI](https://smoothui.dev) components and blocks, animated with `motion`, for heroes, navigation, buttons, footer and section patterns — without losing the visual system and interaction decisions already made (INSTRUCTIONS.md §5).
 
-**Status:** Phase 0 done. Next is Phase 1 (buttons). No SmoothUI components installed yet.
+**Status:** Phases 0–1 done. Next is Phase 2 (footer). No SmoothUI registry items installed; button behavior was ported (see Phase 1).
 
 ---
 
@@ -94,6 +94,18 @@ Each phase is its own PR with before/after screenshots. The site stays shippable
 - `npx shadcn@latest add @smoothui/smooth-button` and diff it against `ui/button.tsx`.
 - Merge its motion (`whileTap`, hover) into our `Button`, keeping our cva variants and tokens. One button component, not two.
 - Check: focus-visible ring, `asChild` links still work, reduced motion = no scale.
+
+**Phase 1 results:**
+
+- **Ported, not installed.** `smooth-button` depends on `@smoothui/tokens`, a `registry:theme` that adds 44+ color variables (brand, amber, blue, green, `smooth-50`…`1000`) plus `@utility` rules to `index.css`. That is a second palette, which breaks the color guardrail. Its behavior was ported into `src/components/ui/button.tsx` instead:
+  - press feedback: `active:scale-[0.97]` on a 150 ms `ease-out-soft` transition (new `duration.press` token). Links don't scale.
+  - `loading` prop: the spinner overlays the hidden label, so width never jumps. Sets `aria-busy` and `disabled`. Reduced motion swaps it instantly and stops the spin.
+  - touch: `sm` and `icon` sizes get a 40×40 invisible hit area on coarse pointers.
+  - `type="button"` by default, so a bare `Button` in a form no longer submits by accident. `PasswordGate` already passes `type="submit"`.
+  - `cursor-pointer`, with `cursor-progress` while busy.
+- **Kept as before:** our variants (`default/destructive/outline/secondary/ghost/link`), sizes, tokens, focus ring and the `asChild` (Radix Slot) API. Call sites are unchanged. Skipped from SmoothUI: the `color` axis, `candy`/`soft`/`solid` variants, `shape`, `prefix`/`suffix` and Safari force-press.
+- **Verified:** 9 behavior checks in Playwright (press scale, no accidental submit, width stable while loading, aria-busy/disabled, recovery, icon padding, reduced motion, touch hit area, `asChild` links unwrapped). Screenshots match the baseline (Contact pixel-identical; case study differs only by the known parallax noise). Bundle: JS 482.74 → 484.77 kB (gzip 154.39 → 154.91), CSS 53.07 → 55.74 kB (gzip 9.88 → 10.42).
+- **Rule going forward:** most `@smoothui/*` UI items list `tokens.json` as a registry dependency. Check each with `npx shadcn@latest view` first. Port the behavior when it pulls in `tokens`/`theme`, and install directly only when it doesn't.
 
 ### Phase 2: Footer
 - Pull in the minimal footer block, restyle to tokens and `px-page`, wire to `getContent("contact.*")`.

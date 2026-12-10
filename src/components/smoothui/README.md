@@ -15,7 +15,7 @@ npx smoothui-cli add <name> --path src/components/smoothui
 
 The shadcn CLI (`npx shadcn@latest add @smoothui/<name>`) also works, but it writes to the `ui` alias, so move the file here afterwards.
 
-**Never install `@smoothui/theme`.** It overwrites the color tokens in `src/index.css`. Before installing any item, run `view` on it and check that nothing writes `cssVars`.
+**Never install `@smoothui/theme` or `@smoothui/tokens`.** Both write their own color variables into `src/index.css`. Many UI items, `smooth-button` included, list `tokens` as a registry dependency, so `add` would pull it in. Run `view` first. When an item depends on `tokens`, port its behavior into our component, as `src/components/ui/button.tsx` does.
 
 ## Before it ships
 
