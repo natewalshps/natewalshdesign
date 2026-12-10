@@ -15,6 +15,8 @@ npx smoothui-cli add <name> --path src/components/smoothui
 
 The shadcn CLI (`npx shadcn@latest add @smoothui/<name>`) also works, but it writes to the `ui` alias, so move the file here afterwards.
 
+**Never install `@smoothui/theme`.** It overwrites the color tokens in `src/index.css`. Before installing any item, run `view` on it and check that nothing writes `cssVars`.
+
 ## Before it ships
 
 Run the per-component checklist in `docs/smoothui-migration-plan.md` §5:
