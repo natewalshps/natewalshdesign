@@ -1,5 +1,3 @@
-import { motion } from "motion/react"
-import { ease } from "@/lib/motion"
 import { Hero } from "@/components/site/Hero"
 import { Button } from "@/components/ui/button"
 import { getContent } from "@/lib/content"
@@ -15,12 +13,7 @@ export function Contact() {
       headline="Let's talk about experience-led strategy."
       subhead={`Based in ${location}. Fastest way to reach me is email or LinkedIn.`}
     >
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.3, ease: ease.out }}
-        className="flex flex-col gap-6"
-      >
+      <div className="flex flex-col gap-6">
         <div className="flex flex-wrap gap-4">
           <Button asChild size="lg">
             <a href={`mailto:${email}`}>Email</a>
@@ -32,7 +25,7 @@ export function Contact() {
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">{email}</p>
-      </motion.div>
+      </div>
     </Hero>
   )
 }

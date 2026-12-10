@@ -2,7 +2,7 @@
 
 **Goal:** Use [SmoothUI](https://smoothui.dev) components and blocks, animated with `motion`, for heroes, navigation, buttons, footer and section patterns — without losing the visual system and interaction decisions already made (INSTRUCTIONS.md §5).
 
-**Status:** Phases 0–3 done. Next is Phase 4 (heroes and text motion). Registry items installed: `dialog` and `lib` (the private-demo password modal and the nav's hover hook use them). Button, footer and header behavior were ported (see Phases 1–3).
+**Status:** Phases 0–4 done. Next is Phase 5 (section patterns). Registry items installed: `dialog` and `lib` (the private-demo password modal and the nav's hover hook use them). Button, footer and header behavior were ported (see Phases 1–3).
 
 ---
 
@@ -143,6 +143,16 @@ Each phase is its own PR with before/after screenshots. The site stays shippable
 - Add SmoothUI text-animation primitives. Rebuild `Hero.tsx` headline entry with them.
 - Compare against `ScrollText`'s `WordReveal`. Keep whichever is smaller and better; don't ship two word-reveal systems.
 - Home hero is untouched except, optionally, the headline primitive.
+
+**Done.** Kept our `WordReveal` as the site's one word-reveal; no text primitive installed.
+- **Why not SmoothUI's:** `mask-reveal-up` and `line-by-line-slide` animate whole lines you place by hand (`"\n"` or a `lines` array). Our headlines come from Notion and rewrap at every width, so fixed lines would break on mobile. `WordReveal` masks each word, so it rewraps naturally, and it's already the reveal on Home, "Selected work" and the footer CTA. `per-character-rise` was too busy for long headlines.
+- **Borrowed from SmoothUI:** `mask-reveal-up`'s trigger option, as `trigger="view" | "mount"`. Heroes use `"mount"` so they play straight away; section headings keep `"view"`.
+- **Interior `Hero`** (About, Contact, not-found pages) is rebuilt on `WordReveal`, header-6 style: eyebrow → headline word by word → subhead → actions. Supporting lines use a new `rise(delay)` helper in `motion.ts`, and `wordStagger` is a token now. Contact's own entrance wrapper was removed, since the hero animates its actions.
+- **`keepLeading`:** each word mask has 0.08em of bottom padding for descenders, which adds that much to every line. The interior hero cancels it so its leading matches the old headline exactly. Home, sections and the footer keep the padding they already ship with.
+- **Fixed during this phase:** the space after each word must stay a non-breaking space (`\u00a0`). A plain space collapses inside the inline-block mask and the words run together. There's a comment in the code now.
+- **Home hero untouched.** It already used `WordReveal`.
+- **Verified:** 15 Playwright checks pass. On About, Contact and the not-found page, words start under their masks and all settle, the `h1` label reads as the full sentence, and the eyebrow, subhead and actions all end visible. Contact's buttons show. Reduced motion means no travel. Home's below-the-fold "Selected work" still waits for scroll. Screenshots match the baseline except anti-aliasing and the Phase 3 nav dot. The one exception is Contact on desktop: "experience-led" no longer breaks at its hyphen, so the headline wraps "Let's talk about / experience-led strategy."
+- **Bundle:** JS 494.10 → 494.06 kB.
 
 ### Phase 5: Section patterns
 - Case study card hover, contact copy-email, any SmoothUI patterns that replace custom code one-for-one.
