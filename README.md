@@ -33,6 +33,18 @@ Case studies only appear on the site once their `Published` checkbox is `true` i
 | `npm run lint` | Oxlint |
 | `npm run fetch:notion` | Pull latest content from Notion into `src/data/content.json` |
 
+## Deploying (Hostinger)
+
+Every push to `main` runs `.github/workflows/deploy.yml`, which lints and builds the site and publishes `dist/` to the `deploy` branch. `deploy` holds only built files, with `.htaccess` at the top so deep links like `/work` load the app. You can also run it from the Actions tab (**Run workflow**).
+
+One-time setup in Hostinger (hPanel → Websites → Manage → Advanced → **Git**):
+
+1. Repository: `https://github.com/natewalshps/natewalshdesign.git`. The repo is public, so no deploy key is needed (if it goes private, add the key Hostinger shows under GitHub → Settings → Deploy keys, read-only, and use the `git@github.com:` URL).
+2. Branch: `deploy`. Install path: leave empty so it deploys to `public_html` (that folder must be empty the first time).
+3. Turn on **Auto deployment** and copy the webhook URL into GitHub → Settings → Webhooks → Add webhook (payload URL = that URL, content type `application/json`, just the push event).
+
+The `deploy` branch appears after the workflow's first run, so merge this workflow to `main` (or run it by hand) before step 2. Notion content isn't fetched in CI: run `npm run fetch:notion` locally and commit `src/data/content.json` to publish copy edits.
+
 ## Stack
 
 React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui (owned components in `src/components/ui`) · Framer Motion · Notion API (`@notionhq/client`) · React Router
