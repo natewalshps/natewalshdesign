@@ -1,4 +1,5 @@
 import { motion } from "motion/react"
+import { ease } from "@/lib/motion"
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
@@ -41,7 +42,7 @@ export function Hero({
         <motion.h1
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.6, ease: ease.out }}
           className={cn(
             "font-display font-semibold leading-[0.98] tracking-tight",
             size === "xl"
@@ -55,7 +56,7 @@ export function Hero({
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, delay: 0.15, ease: ease.out }}
             className={cn(
               "mt-6 max-w-2xl text-lg",
               dark ? "text-background/80" : "text-muted-foreground"

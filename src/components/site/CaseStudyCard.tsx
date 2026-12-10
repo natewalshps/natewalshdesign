@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom"
 import { motion } from "motion/react"
+import { ease } from "@/lib/motion"
 import { Lock } from "lucide-react"
 import { PillarTag } from "@/components/site/PillarTag"
 import { ParallaxImage } from "@/components/site/ParallaxImage"
@@ -23,7 +24,7 @@ export function CaseStudyCard({
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.5, ease: ease.out }}
         className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-secondary"
       >
         {caseStudy.coverImageUrl ? (

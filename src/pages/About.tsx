@@ -1,4 +1,5 @@
 import { motion } from "motion/react"
+import { ease } from "@/lib/motion"
 import { Hero } from "@/components/site/Hero"
 import { getContent } from "@/lib/content"
 
@@ -59,7 +60,7 @@ export function About() {
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.5, ease: ease.out }}
           className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
         >
           Career trajectory
@@ -71,7 +72,7 @@ export function About() {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.5, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.5, delay: i * 0.08, ease: ease.out }}
               className="grid grid-cols-1 gap-y-2 border-t border-border/60 py-6 sm:grid-cols-[10rem_1fr] sm:gap-x-6"
             >
               <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
@@ -88,7 +89,7 @@ export function About() {
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.5, ease: ease.out }}
           className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
         >
           Credentials
@@ -100,7 +101,7 @@ export function About() {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.5, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.5, delay: i * 0.06, ease: ease.out }}
               className="border-t border-border/60 py-6 last:border-b"
             >
               <p className="text-lg font-medium tracking-tight">{item.title}</p>

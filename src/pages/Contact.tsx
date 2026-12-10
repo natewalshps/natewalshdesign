@@ -1,4 +1,5 @@
 import { motion } from "motion/react"
+import { ease } from "@/lib/motion"
 import { Hero } from "@/components/site/Hero"
 import { Button } from "@/components/ui/button"
 import { getContent } from "@/lib/content"
@@ -17,7 +18,7 @@ export function Contact() {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.6, delay: 0.3, ease: ease.out }}
         className="flex flex-col gap-6"
       >
         <div className="flex flex-wrap gap-4">

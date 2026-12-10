@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { motion } from "motion/react"
+import { ease } from "@/lib/motion"
 import { Hero } from "@/components/site/Hero"
 import { PillarTag } from "@/components/site/PillarTag"
 import { ParallaxImage } from "@/components/site/ParallaxImage"
@@ -111,7 +112,7 @@ export function CaseStudyDetail({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.7, ease: ease.out }}
           className="relative aspect-[16/9] w-full overflow-hidden sm:aspect-[21/9]"
         >
           <ParallaxImage src={caseStudy.coverImageUrl} alt={caseStudy.name} distance={60} />
@@ -129,7 +130,7 @@ export function CaseStudyDetail({
               transition={{
                 duration: 0.6,
                 delay: index * 0.08,
-                ease: [0.22, 1, 0.36, 1],
+                ease: ease.out,
               }}
               className="flex flex-col gap-4"
             >
@@ -153,7 +154,7 @@ export function CaseStudyDetail({
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.5, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.5, delay: i * 0.04, ease: ease.out }}
                 className="w-full rounded-lg object-cover"
                 loading="lazy"
               />
