@@ -130,6 +130,21 @@
     transform: translateY(-100%);
   }
 
+  /* Underline that draws in from the left on hover/focus (SmoothUI footer-4's
+     link hover, on our curve). A background gradient rather than ::after, so
+     it wraps across lines. Set --link-line to tint it (e.g. the accent) and --link-thickness to weight it. */
+  .link-grow {
+    background-image: linear-gradient(var(--link-line, currentColor), var(--link-line, currentColor));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% var(--link-thickness, 1px);
+    transition: background-size 0.5s var(--ease-standard), color 0.2s var(--ease-out-soft);
+  }
+  .link-grow:hover,
+  .link-grow:focus-visible {
+    background-size: 100% var(--link-thickness, 1px);
+  }
+
   .rules-x {
     background: repeating-linear-gradient(
       to right,
@@ -149,6 +164,9 @@
     }
     .marquee {
       animation: none;
+    }
+    .link-grow {
+      transition: none;
     }
   }
 }
