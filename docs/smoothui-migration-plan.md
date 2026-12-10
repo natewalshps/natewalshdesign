@@ -2,7 +2,7 @@
 
 **Goal:** Use [SmoothUI](https://smoothui.dev) components and blocks, animated with `motion`, for heroes, navigation, buttons, footer and section patterns — without losing the visual system and interaction decisions already made (INSTRUCTIONS.md §5).
 
-**Status:** Draft for review. Nothing installed yet.
+**Status:** Phase 0 done, apart from network access to `smoothui.dev` (see Phase 0, step 1). No SmoothUI components installed yet.
 
 ---
 
@@ -76,6 +76,17 @@ Each phase is its own PR with before/after screenshots. The site stays shippable
 4. **Global reduced motion:** wrap the app in `<MotionConfig reducedMotion="user" transition={{ ease: ease.standard }}>` in `App.tsx`.
 5. **Baseline:** Playwright screenshots of `/`, `/work`, `/work/:slug`, `/about`, `/contact` at mobile and desktop, plus bundle size from `vite build`.
 6. **Folder convention:** install SmoothUI source to `src/components/smoothui/` (via `--path` or an alias), so its origin stays obvious and our `ui/` primitives stay clean.
+
+**Phase 0 results:**
+
+- [ ] 1. Network: `smoothui.dev` must be reachable from wherever the CLI runs. Still pending in the cloud environment; it works on a local machine.
+- [x] 2. `components.json` has the `@smoothui` registry.
+- [x] 3. `src/lib/motion.ts` holds `ease.standard / out / reveal / roll` and `duration.fast / base / slow`. All 10 files that had inline bezier arrays now import from it. CSS twins live in `src/index.css` `@theme` as `--ease-*` (Tailwind utilities `ease-standard`, `ease-out-soft`, `ease-reveal`, `ease-roll`), used by `.roll`, `EditorialRows.css` and the menu icon. Durations at existing call sites were left as they are, so nothing shifts; new work uses the tokens.
+- [x] 4. `<MotionConfig reducedMotion="user">` wraps the app in `App.tsx`.
+- [x] 5. Baseline: `docs/baseline/*.png` (5 routes × desktop 1440 / mobile 390, reduced motion), captured with `scripts/visual-baseline.cjs`. Bundle on `main` before Phase 0: JS 482.41 kB (154.27 kB gzip), CSS 52.91 kB (9.84 kB gzip). After Phase 0: JS 482.74 kB (154.39 kB gzip), CSS 53.07 kB (9.88 kB gzip). Screenshots after Phase 0 are pixel-identical on 8 of 10. The two case-study shots differ only by the cover parallax's sub-pixel settle, which also varies between two runs of the baseline.
+- [x] 6. `src/components/smoothui/` exists with a README covering install commands and the import checklist.
+
+**Found during Phase 0:** `ParallaxImage` / `useParallax` keeps moving when reduced motion is on. Scroll-linked motion values aren't covered by `MotionConfig`. Fix in Phase 6 QA, or sooner.
 
 ### Phase 1: Buttons
 - `npx shadcn@latest add @smoothui/smooth-button` and diff it against `ui/button.tsx`.

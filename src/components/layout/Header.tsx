@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react"
 import { NavLink, useLocation } from "react-router-dom"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { ease } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { Logo } from "@/components/site/Logo"
 import { getContent } from "@/lib/content"
@@ -11,13 +12,12 @@ const links = [
   { to: "/contact", label: "Contact" },
 ]
 
-const EASE = [0.65, 0, 0.35, 1] as const
 /** Tailwind's `sm` breakpoint — the inline nav takes over from here up. */
 const DESKTOP_QUERY = "(min-width: 40rem)"
 
 /** Two bars that cross into an X when the menu is open. */
 function MenuIcon({ open }: { open: boolean }) {
-  const bar = "absolute left-0 h-[2px] w-full rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none"
+  const bar = "absolute left-0 h-[2px] w-full rounded-full bg-current transition-transform duration-300 ease-standard motion-reduce:transition-none"
   return (
     <span aria-hidden="true" className="relative block h-3 w-[22px]">
       <span className={cn(bar, "top-0", open && "translate-y-[5px] rotate-45")} />
@@ -160,7 +160,7 @@ export function Header() {
               initial={{ height: 0 }}
               animate={{ height: "auto" }}
               exit={{ height: 0 }}
-              transition={{ duration: reduce ? 0 : 0.45, ease: EASE }}
+              transition={{ duration: reduce ? 0 : 0.45, ease: ease.standard }}
             >
               <nav aria-label="Main" className="border-t border-foreground/10 px-4 pb-6 pt-3">
                 <ul className="flex flex-col">
@@ -169,7 +169,7 @@ export function Header() {
                       <motion.div
                         initial={reduce ? false : { y: "100%" }}
                         animate={{ y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.1 + i * 0.06, ease: [0.215, 0.61, 0.355, 1] }}
+                        transition={{ duration: 0.6, delay: 0.1 + i * 0.06, ease: ease.reveal }}
                       >
                         <NavLink
                           to={link.to}

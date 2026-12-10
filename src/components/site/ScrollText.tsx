@@ -6,6 +6,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react"
+import { ease } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 const CHAR_SPAN = 0.5
@@ -102,7 +103,7 @@ export function WordReveal({
               className="inline-block"
               variants={{
                 hidden: { y: reduce ? 0 : "110%" },
-                shown: { y: 0, transition: { duration: 0.9, ease: [0.215, 0.61, 0.355, 1] } },
+                shown: { y: 0, transition: { duration: 0.9, ease: ease.reveal } },
               }}
             >
               {word}

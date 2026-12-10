@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom"
+import { MotionConfig } from "motion/react"
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
 import { PageTransition } from "@/components/layout/PageTransition"
@@ -38,11 +39,16 @@ function Shell() {
   )
 }
 
+/** reducedMotion="user": any motion component, including ones pulled in from
+ *  the SmoothUI registry, drops transform/layout animation when the visitor
+ *  asks for reduced motion — a safety net under the per-component checks. */
 function App() {
   return (
-    <BrowserRouter>
-      <Shell />
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <Shell />
+      </BrowserRouter>
+    </MotionConfig>
   )
 }
 

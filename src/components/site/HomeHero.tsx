@@ -7,6 +7,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react"
+import { ease } from "@/lib/motion"
 import { WordReveal } from "@/components/site/ScrollText"
 
 /** Stepped bottom edge of the hanging curtain — % of viewport height. */
@@ -32,17 +33,17 @@ function Column({
   progress,
   from,
   to,
-  ease,
+  curve,
   height,
 }: {
   i: number
   progress: MotionValue<number>
   from: number
   to: number
-  ease: (t: number) => number
+  curve: (t: number) => number
   height?: string
 }) {
-  const y = useTransform(progress, slice(i), [`${from}vh`, `${to}vh`], { ease })
+  const y = useTransform(progress, slice(i), [`${from}vh`, `${to}vh`], { ease: curve })
   return (
     <motion.div
       style={{ y, height }}
@@ -143,7 +144,7 @@ export function HomeHero({
             progress={heroP}
             from={0}
             to={reduce ? 0 : -10}
-            ease={power3Out}
+            curve={power3Out}
             height={`${h}%`}
           />
         ))}
@@ -152,7 +153,7 @@ export function HomeHero({
       {/* Set 2: rises from below; the staircase comes from the staggered scrub */}
       <div ref={riseRef} className="pointer-events-none absolute inset-x-0 top-[100vh] z-[2] flex h-[130vh]">
         {TOP_HEIGHTS.map((_, i) => (
-          <Column key={i} i={i} progress={riseP} from={reduce ? -30 : 100} to={-30} ease={power2Out} />
+          <Column key={i} i={i} progress={riseP} from={reduce ? -30 : 100} to={-30} curve={power2Out} />
         ))}
       </div>
 
@@ -177,7 +178,7 @@ export function HomeHero({
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.6, delay: 0.5, ease: ease.out }}
               className="mt-6 max-w-[46ch] text-base leading-relaxed text-white sm:text-lg"
             >
               {subhead}
