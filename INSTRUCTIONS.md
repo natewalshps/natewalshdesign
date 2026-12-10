@@ -162,7 +162,7 @@ Reference sites: **zoox.com** (dogstudio, Awwwards SOTD 7.65) and **excape.cafe*
 | Motion | Framer Motion | Scroll-reveal, page transitions |
 | CMS | Notion (`@notionhq/client`) | Nate already lives in Notion; avoids standing up a separate CMS |
 | Data fetching | Build-time script → static JSON | No client-side Notion token exposure, fast page loads |
-| Hosting | Vercel (recommended — MCP tooling already available for this account) | Zero-config static hosting, preview deploys per branch |
+| Hosting | Hostinger (Apache/LiteSpeed), deployed from the `deploy` branch that GitHub Actions builds from `main` | Static files plus `.htaccess` SPA fallback; see README "Deploying" |
 
 If deeper server rendering / on-demand ISR from Notion becomes a priority later, this can migrate to Next.js — the component and content-model work carries over.
 
