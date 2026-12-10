@@ -24,6 +24,8 @@ export const ease = {
 
 /** Durations in seconds. */
 export const duration = {
+  /** Micro-feedback: button press, spinner swap. CSS twin: `duration-150`. */
+  press: 0.15,
   fast: 0.3,
   base: 0.45,
   slow: 0.9,
