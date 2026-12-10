@@ -2,7 +2,7 @@
 
 **Goal:** Use [SmoothUI](https://smoothui.dev) components and blocks, animated with `motion`, for heroes, navigation, buttons, footer and section patterns — without losing the visual system and interaction decisions already made (INSTRUCTIONS.md §5).
 
-**Status:** Phases 0–1 done. Next is Phase 2 (footer). No SmoothUI registry items installed; button behavior was ported (see Phase 1).
+**Status:** Phases 0–2 done. Next is Phase 3 (navigation). No SmoothUI registry items installed; button and footer behavior were ported (see Phases 1–2).
 
 ---
 
@@ -109,7 +109,22 @@ Each phase is its own PR with before/after screenshots. The site stays shippable
 
 ### Phase 2: Footer
 - Pull in the minimal footer block, restyle to tokens and `px-page`, wire to `getContent("contact.*")`.
-- Decide whether to grow it into an editorial "Let's work together" CTA footer (design call, see §6).
+- ~~Decide whether to grow it into an editorial "Let's work together" CTA footer (design call, see §6).~~ Decided: editorial version.
+
+**Phase 2 results:**
+
+- **Ported, not installed.** `footer-1`/`footer-4` depend on `@smoothui/tokens`, and `cta-1`/`cta-3` on `smooth-button` (and so on `tokens`). Rebuilt in `src/components/layout/Footer.tsx` with their motion behavior:
+  - staggered `whileInView` entrances for columns and rows (footer-1), using `ease.out`. Triggered by `amount`, not a negative bottom margin, because the last row sits at the very bottom of the page.
+  - underline-grow link hover (footer-4), as a reusable `.link-grow` class in `index.css`: a left-to-right underline on `--ease-standard`, tinted by `--link-line` and weighted by `--link-thickness`, wrapping across lines.
+  - the CTA reveal (cta-1) uses our existing `WordReveal`, the same masked word rise as "Selected work".
+  - Stripped: radial glow, gradients, the `candy` button, spring hover-scaling on icons, and the placeholder link columns.
+- **Design:** a near-black closing band that bookends the Home hero. `.dark` on `<footer>` flips every token inside it, so nothing is hard-coded.
+  - "Let's talk." CTA: eyebrow with an accent dot, oversized display headline, one-line pitch, and the email as the primary action (2px accent underline and a ↗ that nudges on hover). Hidden on `/contact`, where it would repeat the page.
+  - Navigate / Connect / Based in columns. Active route highlighted.
+  - Copyright, monogram, "Back to top" (`.roll` hover; smooth scroll, instant under reduced motion).
+- **Content keys (add to Notion `Site Content` to edit without a deploy):** `footer.cta.eyebrow` ("Next step"), `footer.cta.headline` ("Let's talk."), `footer.cta.subhead` ("Hiring for creative leadership in health tech, or need a partner on a complex platform? I'd like to hear about it."). Until then the code fallbacks render. Email, LinkedIn and location reuse the existing `contact.*` keys.
+- **Verified:** 10 Playwright checks pass: dark scope, CTA present, underline grows, all reveals settle visible, back to top, CTA hidden on `/contact`, labelled footer nav, headline not covered by Home's hero layers, reduced motion shows everything immediately with transitions off. Screenshots match the baseline except Contact, where the new footer now shows at the fold (baseline updated to match), and the known case-study parallax noise.
+- **Bundle** (measured from clean `git archive` builds; Phase 0–1 numbers were taken from working-tree copies, which picked up extra files for Tailwind to scan): JS 484.77 → 488.25 kB (gzip 154.91 → 155.70), CSS 46.57 → 48.60 kB (gzip 9.16 → 9.59).
 
 ### Phase 3: Navigation
 - Pull a header block into `smoothui/` as reference only.
