@@ -5,15 +5,20 @@ Source pulled from the [SmoothUI](https://smoothui.dev) shadcn registry (`@smoot
 ## Adding a component
 
 ```bash
-# confirm the name first
+# confirm the name and check its dependencies first
 npx shadcn@latest search @smoothui
 npx shadcn@latest view @smoothui/<name>
-
-# install into this folder
-npx smoothui-cli add <name> --path src/components/smoothui
 ```
 
-The shadcn CLI (`npx shadcn@latest add @smoothui/<name>`) also works, but it writes to the `ui` alias, so move the file here afterwards.
+Then install it with whichever of these works where you are:
+
+- `npx smoothui-cli add <name> --path src/components/smoothui`: interactive (it asks for confirmation), so it needs a real terminal.
+- `npx shadcn@latest add @smoothui/<name>`: also contacts ui.shadcn.com, which the cloud environment doesn't allow.
+- By hand (always works): fetch `https://smoothui.dev/r/<name>.json` and each registry dependency it lists, write every `files[].content` to `src/<target>`, then `npm i` its `dependencies`. `dialog` and `lib` were installed this way.
+
+**Installed so far:** `dialog` (+ `lib`). Used by `src/components/site/PrivateAccessDialog.tsx`.
+
+**Local edits to registry code:** `lib/animation.ts` points `EASE_OUT`, `EASE_IN_OUT` and `OVERLAY_TRANSITION` at `@/lib/motion`, so SmoothUI components run on the site's curves. Keep that edit if `lib` is ever pulled again.
 
 **Never install `@smoothui/theme` or `@smoothui/tokens`.** Both write their own color variables into `src/index.css`. Many UI items, `smooth-button` included, list `tokens` as a registry dependency, so `add` would pull it in. Run `view` first. When an item depends on `tokens`, port its behavior into our component, as `src/components/ui/button.tsx` does.
 
