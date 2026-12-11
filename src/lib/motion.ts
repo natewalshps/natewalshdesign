@@ -30,3 +30,19 @@ export const duration = {
   base: 0.45,
   slow: 0.9,
 } as const
+
+/** Seconds between words in a WordReveal headline. */
+export const wordStagger = 0.06
+
+/**
+ * Entrance props for a supporting line (eyebrow, subhead, actions) that rises
+ * in on mount: `<motion.p {...rise(0.3)}>`. Spread onto any motion element.
+ * Under reduced motion, MotionConfig drops the y travel and keeps the fade.
+ */
+export function rise(delay = 0, distance = 12) {
+  return {
+    initial: { opacity: 0, y: distance },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: duration.base, delay, ease: ease.out },
+  } as const
+}
