@@ -185,8 +185,14 @@
         "/case-studies/bio-partnering/bio-2.jpg",
         "/case-studies/bio-partnering/bio-3.jpg",
         "/case-studies/bio-partnering/bio-4.png",
-        "/case-studies/bio-partnering/bio-5.jpg",
         "/case-studies/bio-partnering/bio-meetings.png"
+      ],
+      "mobileScreens": [
+        {
+          "src": "/case-studies/bio-partnering/bio-5.jpg",
+          "heading": "The convention in your pocket",
+          "body": "Attendees run their whole partnering day from the mobile dashboard: profile completeness, delegate availability, incoming meeting requests, and schedule changes in one continuous view."
+        }
       ],
       "sections": [
         { "heading": "Executive Summary", "body": "Creative Director · Publicis Sapient · 2022\n\nEnd-to-end platform design for BIO's One-on-One Partnering™ system, as BIO moved from a vendor-managed platform to one they fully own." },
