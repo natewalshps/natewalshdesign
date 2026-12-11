@@ -2,7 +2,7 @@
 
 **Goal:** Use [SmoothUI](https://smoothui.dev) components and blocks, animated with `motion`, for heroes, navigation, buttons, footer and section patterns — without losing the visual system and interaction decisions already made (INSTRUCTIONS.md §5).
 
-**Status:** Phases 0–4 done. Next is Phase 5 (section patterns). Registry items installed: `dialog` and `lib` (the private-demo password modal and the nav's hover hook use them). Button, footer and header behavior were ported (see Phases 1–3).
+**Status:** Phases 0–5 done. Next is Phase 6 (QA and docs). Registry items installed: `dialog` and `lib` (the private-demo password modal and the nav's hover hook use them). Button, footer and header behavior were ported (see Phases 1–3).
 
 ---
 
@@ -56,7 +56,7 @@ Item names were confirmed against the live registry (`npx shadcn@latest search @
 | **Footer** | `layout/Footer.tsx` (single row, email + LinkedIn) | **Adopt + restyle.** The minimal single-row footer is closest to what we have. Optionally move to a larger editorial footer with a big "Let's talk" CTA. | `footer-4` (minimal single-row), `footer-1` (simple); `cta-1`/`cta-3` for an editorial "Let's talk" band (strip `cta-1`'s radial glow) |
 | **Interior page heroes** | `site/Hero.tsx` (Work, About, Contact) | **Adopt** SmoothUI text-animation primitives for headline entry (per-word/line reveal). Strip gradient text and background effects. | `header-6` (minimal hero, clean type) as the base; text primitives `mask-reveal-up`, `line-by-line-slide`, `per-character-rise`, `reveal-text`. Skip `header-5` (gradient text) and `header-4` (3D grid). |
 | **Home hero** | `site/HomeHero.tsx` | **Keep.** Optionally swap the inner headline reveal for a SmoothUI text primitive *only* if it reduces our code and matches `WordReveal`. | — |
-| **Case study cards** | `site/CaseStudyCard.tsx` | **Evaluate.** Use a SmoothUI image/card hover-reveal if it beats our current hover (dek + pillar tag reveal). | `hover-image-list`, `scroll-image-reveal`, `tilt-card` (only if subtle) |
+| **Case study cards** | `site/CaseStudyCard.tsx` (deleted in Phase 5: unused) | **Evaluate.** Use a SmoothUI image/card hover-reveal if it beats our current hover (dek + pillar tag reveal). | `hover-image-list`, `scroll-image-reveal`, `tilt-card` (only if subtle) |
 | **Pillar tags, badges** | `ui/badge.tsx`, `site/PillarTag.tsx` | **Leave.** Static elements. Motion would add noise. | — |
 | **Contact** | `pages/Contact.tsx` | **Small adopt.** Copy-email-to-clipboard interaction with animated confirmation. | `button-copy` |
 | **Page transitions** | `layout/PageTransition.tsx` | **Keep**, and fix: `exit` never runs today because there's no `AnimatePresence` keyed on route. | — |
@@ -157,6 +157,25 @@ Each phase is its own PR with before/after screenshots. The site stays shippable
 ### Phase 5: Section patterns
 - Case study card hover, contact copy-email, any SmoothUI patterns that replace custom code one-for-one.
 - Fix `PageTransition` exit animations (`AnimatePresence mode="wait"` keyed on `pathname`).
+
+**Done.**
+- **Case study cards:** `CaseStudyCard.tsx` was dead code (nothing imported it; Home and Work use `EditorialRows`). Deleted it, which takes 3.5 kB off the CSS. `EditorialRows` is a signature piece and keeps its own hover; no SmoothUI card was adopted.
+- **Contact copy-email:** new `site/CopyEmail.tsx`, ported from SmoothUI's `button-copy`. It isn't installed, because it builds on `smooth-button`, which pulls in SmoothUI's tokens.
+  - Clicking the email address copies it. The icon swaps Copy → Check with a short vertical blur, and "Copied" appears beside it in a polite live region. It resets after 2s.
+  - If the clipboard is blocked, it says so and points to the Email button.
+  - `button-copy`'s fake one-second "copying…" delay is dropped.
+  - Hover uses the nav's soft pill (`bg-foreground/[0.06]`), not the ghost button's teal, which also hid the teal check.
+- **Page transitions:** `App.tsx` wraps routes in `<AnimatePresence mode="wait">` keyed on `pathname`, with `<Routes location>`.
+  - The old page fades and lifts out (`duration.fast`, `ease.standard`), then scroll resets in `onExitComplete`, then the new page enters (`duration.base`, `ease.out`). There's no jump to the top while the old page is still leaving.
+  - The header offset (`pt-[86px]`, none on Home) moved from `<main>` onto each page's wrapper, so an exiting page keeps its own.
+  - Reduced motion fades only.
+  - The Home loader still plays once per load, thanks to its module-level flag.
+- **Verified:** 18 Playwright checks pass.
+  - Copy: clipboard gets the address, "Copied" is announced, the icon swaps, it resets, the clipboard-failure message shows, and the mailto button is still there.
+  - Transitions: the old page fades out while still mounted, with no scroll jump mid-exit; the new page enters and scroll resets after; Home has no offset; back and forward work; the loader doesn't replay; first load fades in; the password modal still navigates; reduced motion has no travel.
+  - The Phase 3 nav (14) and Phase 4 hero (15) suites still pass.
+  - Screenshots match the baseline except Contact, where the email line is now the copy control.
+- **Bundle:** JS 494.06 → 495.96 kB; CSS 52.60 → 49.08 kB.
 
 ### Phase 6: QA and docs
 - Visual diff against the Phase 0 baseline. Lighthouse (CLS, TBT), bundle-size delta, axe scan, reduced-motion pass.
