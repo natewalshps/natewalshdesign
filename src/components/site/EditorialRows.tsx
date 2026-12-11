@@ -31,9 +31,11 @@ function Row({
   cs,
   index,
   onGatedClick,
+  heading: Heading,
 }: {
   cs: RowCaseStudy
   index: number
+  heading: "h2" | "h3"
   onGatedClick: (cs: RowCaseStudy, e: MouseEvent<HTMLAnchorElement>) => void
 }) {
   const to = cs.gated ? `/work/private/${cs.slug}` : `/work/${cs.slug}`
@@ -51,7 +53,7 @@ function Row({
     >
       <div className="editorial-row__content">
         <div className="editorial-row__copy">
-          <h3 className="editorial-row__title">{cs.name}</h3>
+          <Heading className="editorial-row__title">{cs.name}</Heading>
           <p className="editorial-row__dek">{cs.dek}</p>
         </div>
         <div className="editorial-row__meta">
@@ -86,7 +88,15 @@ function Row({
   )
 }
 
-export function EditorialRows({ caseStudies }: { caseStudies: RowCaseStudy[] }) {
+/** `heading`: the row titles' level. h3 under a section h2 (Home), h2 when the
+ *  rows sit directly under the page h1 (Work), so heading levels don't skip. */
+export function EditorialRows({
+  caseStudies,
+  heading = "h3",
+}: {
+  caseStudies: RowCaseStudy[]
+  heading?: "h2" | "h3"
+}) {
   const navigate = useNavigate()
   // Target stays set while the modal animates out, so its title doesn't flip.
   const [target, setTarget] = useState<RowCaseStudy | null>(null)
@@ -104,7 +114,7 @@ export function EditorialRows({ caseStudies }: { caseStudies: RowCaseStudy[] }) 
     <>
       <div className="editorial-rows">
         {caseStudies.map((cs, i) => (
-          <Row key={cs.slug} cs={cs} index={i} onGatedClick={onGatedClick} />
+          <Row key={cs.slug} cs={cs} index={i} onGatedClick={onGatedClick} heading={heading} />
         ))}
       </div>
       {target && (

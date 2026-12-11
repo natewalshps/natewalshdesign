@@ -47,4 +47,4 @@ The `deploy` branch appears after the workflow's first run, so merge this workfl
 
 ## Stack
 
-React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui (owned components in `src/components/ui`) · Framer Motion · Notion API (`@notionhq/client`) · React Router
+React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui (owned components in `src/components/ui`) + SmoothUI registry (`src/components/smoothui`) · motion (`motion/react`, tokens in `src/lib/motion.ts`) · Notion API (`@notionhq/client`) · React Router
