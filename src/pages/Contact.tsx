@@ -1,5 +1,6 @@
 import { Hero } from "@/components/site/Hero"
 import { Button } from "@/components/ui/button"
+import { CopyEmail } from "@/components/site/CopyEmail"
 import { getContent } from "@/lib/content"
 
 export function Contact() {
@@ -24,7 +25,7 @@ export function Contact() {
             </a>
           </Button>
         </div>
-        <p className="text-sm text-muted-foreground">{email}</p>
+        <CopyEmail email={email} />
       </div>
     </Hero>
   )
