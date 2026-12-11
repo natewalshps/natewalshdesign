@@ -5,6 +5,7 @@ import { ease } from "@/lib/motion"
 import { Hero } from "@/components/site/Hero"
 import { PillarTag } from "@/components/site/PillarTag"
 import { ParallaxImage } from "@/components/site/ParallaxImage"
+import { PhoneScroll } from "@/components/site/PhoneScroll"
 import { WordReveal } from "@/components/site/ScrollText"
 import type { CaseStudy } from "@/lib/types"
 
@@ -142,6 +143,19 @@ export function CaseStudyDetail({
           ))}
         </div>
       </section>
+
+      {caseStudy.mobileScreens?.map((screen, i) => (
+        <PhoneScroll
+          key={screen.src}
+          src={screen.src}
+          alt={screen.heading ? `${caseStudy.name}: ${screen.heading}` : `${caseStudy.name} mobile design`}
+          eyebrow={screen.heading ? "Mobile" : undefined}
+          heading={screen.heading}
+          side={i % 2 === 0 ? "right" : "left"}
+        >
+          {screen.body && <p>{screen.body}</p>}
+        </PhoneScroll>
+      ))}
 
       {caseStudy.gallery.length > 0 && (
         <section className="mx-auto max-w-6xl px-page pb-24 sm:pb-32">

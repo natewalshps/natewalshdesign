@@ -54,6 +54,15 @@ function linesToArray(prop) {
     .filter(Boolean)
 }
 
+// "Mobile Screens": one screen per line, `path | heading | body`.
+function parseMobileScreens(prop) {
+  return linesToArray(prop).map((line) => {
+    const [src, heading, ...rest] = line.split("|").map((part) => part.trim())
+    const body = rest.join(" | ")
+    return { src, ...(heading && { heading }), ...(body && { body }) }
+  })
+}
+
 // --- Page body -> structured sections -------------------------------
 
 function blockRichTextToMarkdown(richTextArr = []) {
@@ -154,6 +163,7 @@ async function fetchCaseStudies(notion) {
       outcomeHeadline: richText(p["Outcome Headline"]),
       coverImageUrl: p["Cover Image URL"]?.url ?? "",
       gallery: linesToArray(p["Gallery"]),
+      mobileScreens: parseMobileScreens(p["Mobile Screens"]),
       sections,
       order: p["Order"]?.number ?? 0,
       published: true,
