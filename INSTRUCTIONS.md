@@ -146,7 +146,7 @@ Reference sites: **zoox.com** (dogstudio, Awwwards SOTD 7.65) and **excape.cafe*
 - Type: one confident display face for headlines (oversized, tight leading), one clean text face for body. Avoid more than 2 families.
 - Hero pattern per page: one bold positioning statement, not marketing copy — e.g. home hero should read like "Zoox" energy applied to Nate's positioning statement in §1.3 of the brand manager doc, not a generic "Hi, I'm Nate" intro.
 - Case study cards: full-bleed cover image, hover reveal of dek + pillar tag, minimal chrome.
-- Motion: shadcn/Framer Motion for scroll-reveal and page transitions — subtle, consistent easing, never blocking content or scroll.
+- Motion: `motion` (formerly Framer Motion) for scroll-reveal and page transitions, timed by the tokens in `src/lib/motion.ts` — subtle, consistent easing, never blocking content or scroll.
 - Dark-first or light-first is an open call — Zoox is dark-first, Escape is light-first. Recommend **light-first with a near-black hero band on Home** to split the difference and stay legible for long-form case study reading.
 
 ---
@@ -158,8 +158,8 @@ Reference sites: **zoox.com** (dogstudio, Awwwards SOTD 7.65) and **excape.cafe*
 | Framework | React + Vite + TypeScript | Fast local dev, no server runtime needed for a mostly-static portfolio |
 | Routing | React Router | Simple multi-page structure, no need for Next.js server features |
 | Styling | Tailwind CSS | Pairs directly with shadcn, fast iteration |
-| Components | shadcn/ui | Accessible primitives, owns the code (not a black-box dependency) — fits the "design as quality layer" pillar even in the tool choice |
-| Motion | Framer Motion | Scroll-reveal, page transitions |
+| Components | shadcn/ui + SmoothUI registry | Accessible primitives, owns the code (not a black-box dependency) — fits the "design as quality layer" pillar even in the tool choice. SmoothUI (smoothui.dev) items are copied into `src/components/smoothui/` only when they use our tokens; otherwise their behavior is ported into our own components. See `src/components/smoothui/README.md` and `docs/smoothui-migration-plan.md` |
+| Motion | `motion` (`motion/react`, formerly Framer Motion) | Scroll-reveal, page transitions, nav and button feedback. Every curve and duration comes from `src/lib/motion.ts`; `<MotionConfig reducedMotion="user">` wraps the app, and scroll-linked effects opt out themselves |
 | CMS | Notion (`@notionhq/client`) | Nate already lives in Notion; avoids standing up a separate CMS |
 | Data fetching | Build-time script → static JSON | No client-side Notion token exposure, fast page loads |
 | Hosting | Hostinger (Apache/LiteSpeed), deployed from the `deploy` branch that GitHub Actions builds from `main` | Static files plus `.htaccess` SPA fallback; see README "Deploying" |

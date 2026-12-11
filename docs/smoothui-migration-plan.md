@@ -2,7 +2,7 @@
 
 **Goal:** Use [SmoothUI](https://smoothui.dev) components and blocks, animated with `motion`, for heroes, navigation, buttons, footer and section patterns — without losing the visual system and interaction decisions already made (INSTRUCTIONS.md §5).
 
-**Status:** Phases 0–5 done. Next is Phase 6 (QA and docs). Registry items installed: `dialog` and `lib` (the private-demo password modal and the nav's hover hook use them). Button, footer and header behavior were ported (see Phases 1–3).
+**Status:** Complete. Phases 0–6 done (final QA results under Phase 6). Registry items installed: `dialog` and `lib` (the private-demo password modal and the nav's hover hook use them). Button, footer and header behavior were ported (see Phases 1–3).
 
 ---
 
@@ -180,6 +180,45 @@ Each phase is its own PR with before/after screenshots. The site stays shippable
 ### Phase 6: QA and docs
 - Visual diff against the Phase 0 baseline. Lighthouse (CLS, TBT), bundle-size delta, axe scan, reduced-motion pass.
 - Update INSTRUCTIONS.md §6 (stack table: "shadcn/ui + SmoothUI registry, motion") and README stack line ("Framer Motion" → "motion").
+
+**Done.** Measured against the pre-migration site (the commit before Phase 0, `7bd6435`), both built from clean `git archive` copies and served with `vite preview`.
+
+**Visual diff vs the Phase 0 baseline.** Home (desktop and mobile) and Work (mobile) are pixel-identical. Every other difference is intended:
+- the nav's active-page dot (Phase 3)
+- About and Contact headlines: anti-aliasing only, plus Contact's desktop wrap "Let's talk about / experience-led strategy." (Phase 4)
+- Contact's email line, now the copy control (Phase 5)
+- the case study cover, which no longer drifts under reduced motion (fixed here)
+
+`docs/baseline/` now holds the post-migration screenshots, so future runs of `scripts/visual-baseline.cjs` compare against the finished site.
+
+**Lighthouse 13.8** (median of 2 runs per page; mobile then desktop). Run in a sandbox without compression or a CDN, so compare before and after rather than reading the absolute numbers.
+
+| Page | Perf (mobile) | Perf (desktop) | TBT mobile, ms | CLS mobile | LCP desktop, s |
+|---|---|---|---|---|---|
+| Home | 86 → 86 | 99 → 98 | 106 → 118 | 0 → 0 | 0.91 → 0.93 |
+| Work | 82 → 79 | 98 → 98 | 62 → 84 | 0.016 → 0.019 | 1.14 → 1.13 |
+| About | 95 → 94 | 100 → 100 | 98 → 136 | 0.002 → 0.032 | 0.53 → 0.80 |
+| Contact | 94 → 93 | 100 → 100 | 84 → 136 | 0 → 0 | 0.51 → 0.81 |
+| Case study | 84 → 92 | 98 → 96 | 178 → 178 | 0 → 0 | 1.08 → 1.41 |
+
+- Every page stays in Lighthouse's "good" range for CLS (under 0.1) and TBT (under 200 ms).
+- Interior heroes' desktop LCP rose by about 0.3 s, because the headline now rises in word by word. 0.8 s is still well under the 2.5 s "good" mark.
+- About's small CLS comes from the web font swapping in (`display=swap`) while the headline animates.
+- **Accessibility and SEO:** were 98–100 and 91–92; now 100 and 100 after the two fixes below.
+
+**Bundle.** JS 482.41 → 496.06 kB (gzip 154.27 → 158.82, +4.6 kB), for `motion` features, the nav hover hook and the copy control. Base UI's dialog (67.76 kB, 22.95 kB gzip) is a separate chunk that loads only when a visitor hovers or clicks a locked demo. CSS 52.91 → 49.08 kB.
+
+**axe-core 4.14 scan** (WCAG 2.0–2.2 A/AA plus best practices). It covers every page at desktop and mobile after scrolling through, plus the open mobile menu, the password modal (open and error states) and Contact's "Copied" state. **No violations** after one fix:
+- **Fixed: heading order on Work.** The page jumped from its `h1` to `h3` row titles. `EditorialRows` takes a `heading` prop now; Work uses `h2`, and Home keeps `h3` under its "Selected work" `h2`. This predated the migration.
+
+**Reduced-motion pass.** Every page was scrolled through with `prefers-reduced-motion: reduce`. Nothing travels or stays faded, the header never hides, the text roll and marquee are still, the scroll-scrubbed statement renders as plain text, and page transitions only fade. One fix:
+- **Fixed: case study cover parallax** kept drifting with scroll. `useParallax` now returns no drift under reduced motion, because scroll-linked values bypass `MotionConfig`'s `reducedMotion`. Home's hero columns rest at a fixed position under reduced motion, which is intended.
+
+**Also fixed:** there was no `robots.txt`. The SPA fallback served `index.html` at that path, which Lighthouse flagged as an invalid robots file. Added `public/robots.txt` (allow all).
+
+**Password modal focus trap: verified.** The Phase 3 check that "failed" pressed Tab with zero delay. Base UI returns focus from its guard on the next tick, so synthetic keypresses with no gap can slip past it. At 16 ms between presses, faster than a held Tab key repeats, focus cycles correctly in plain Base UI and in our dialog. The suite now presses at 33 ms and passes 18/18.
+
+**All suites on the final build:** nav 14/14, hero 15/15, Phase 5 18/18, modal 18/18, axe clean, Lighthouse accessibility and SEO 100 on the rechecked pages.
 
 ---
 
