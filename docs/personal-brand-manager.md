@@ -185,14 +185,12 @@ Your portfolio and LinkedIn tell the same story in different formats. Use this s
 
 ## 4.2 Case Study Tracker
 
-| **Project** | **Status** | **Priority** | **Notes** |
-| --- | --- | --- | --- |
-| BenefitCentral | To write | High | Flagship healthcare UX case study — unified platform strategy |
-| Optimus Assistant | To write | High | AI experience design — strong differentiator for leadership positioning |
-| NextGen Unified UI | To write | Medium | Advising role — show strategic influence beyond your direct team |
-| [Retail project] | Needs update | Medium | Reframe through current pillars |
-| [B2B ecommerce] | Needs update | Low | Show range; update copy to reflect strategic lens |
-| [Add project] | — | — | — |
+| **Project**         | **Status** | **Priority** | **Notes**                                                               |
+| ------------------- | ---------- | ------------ | ----------------------------------------------------------------------- |
+| BenefitCentral      | To write   | High         | Flagship healthcare UX case study — unified platform strategy           |
+| Optum Assistant     | To write   | High         | AI experience design — strong differentiator for leadership positioning |
+| Advanced Claim View | To write   | Medium       | Advising role — show strategic influence beyond your direct team        |
+
 
 ## 4.3 HTML Portfolio Notes
 
@@ -208,7 +206,8 @@ Your career history is the foundation of your credibility. Use this section as r
 ## 5.1 Professional Summary
 
 | **Your Brand Bio (from Resume)** Innovative UX and Creative Design Leader with over a decade of experience delivering transformative solutions in healthcare and retail. Expert in shaping and executing strategic visions that elevate user engagement and drive measurable business outcomes. Passionate advocate for AI-driven innovation, with deep expertise in designing seamless end-to-end experiences. Skilled at uncovering critical challenges, aligning stakeholders, and delivering solutions that surpass objectives. |
-| --- |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 ## 5.2 Professional Experience
 

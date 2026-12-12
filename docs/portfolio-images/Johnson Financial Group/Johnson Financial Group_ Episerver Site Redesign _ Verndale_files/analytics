@@ -1,0 +1,11 @@
+
+function piResponse() {
+		piSetCookie('visitor_id944623', '329463839', 365);
+			piSetCookie('visitor_id944623-hash', '4ba08ca20850b104076a6e760ad7110e204df0962d9a8ab0d4edf0bcd123268af121c4a668494aefda9f5e46f493b7825d5133e0', 365);
+		
+	}
+piResponse();
+
+
+
+
