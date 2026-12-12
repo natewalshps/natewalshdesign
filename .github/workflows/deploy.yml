@@ -1,0 +1,62 @@
+# Builds the site and publishes dist/ to the `deploy` branch, which Hostinger's
+# Git deploy pulls into public_html. `deploy` holds only built files, one
+# commit per publish, so Hostinger can fast-forward it on every pull.
+name: Build and publish to deploy branch
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One publish at a time; a newer push to main replaces a queued one.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+      - name: Publish dist/ to deploy branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          test -f dist/.htaccess
+          mkdir publish && cd publish
+          git init -q -b deploy
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          # Build on top of the current deploy branch (if any) so its history
+          # only moves forward. The index starts empty, so files removed from
+          # dist/ are removed from deploy too.
+          if git fetch -q --depth 1 origin deploy 2>/dev/null; then
+            git reset -q --soft FETCH_HEAD
+          fi
+          cp -R ../dist/. .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Built site unchanged; nothing to publish."
+            exit 0
+          fi
+          git commit -q -m "Deploy ${SHA}"
+          git push -q origin deploy
+          echo "Published ${SHA} to deploy."

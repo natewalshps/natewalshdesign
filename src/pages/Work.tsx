@@ -36,7 +36,7 @@ export function Work() {
       </section>
 
       {caseStudies.length > 0 ? (
-        <EditorialRows caseStudies={caseStudies} />
+        <EditorialRows caseStudies={caseStudies} heading="h2" />
       ) : (
         <section className="px-page pb-24">
           <div className="flex flex-col items-start gap-4 border-t border-border pt-16">

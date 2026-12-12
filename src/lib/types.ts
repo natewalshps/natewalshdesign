@@ -11,6 +11,14 @@ export interface CaseStudySection {
   body: string
 }
 
+/** A full-length mobile comp shown scrolling inside a phone frame
+ *  (see components/site/PhoneScroll). */
+export interface MobileScreen {
+  src: string
+  heading?: string
+  body?: string
+}
+
 export interface CaseStudy {
   slug: string
   name: string
@@ -33,6 +41,10 @@ export interface CaseStudy {
   /** object-position for the cover, e.g. "top". Defaults to "center". */
   coverPosition?: string
   gallery: string[]
+  /** Optional scroll-driven phone showcases, rendered after the narrative.
+   *  Notion "Mobile Screens" property: one per line, `path | heading | body`
+   *  (heading and body optional). */
+  mobileScreens?: MobileScreen[]
   /** Parsed from the Notion page body — one entry per H2 section
    *  (Executive Summary, Context, Your Role, Key Insights, Design
    *  Decisions, Visual Evidence, Outcome & Impact). See

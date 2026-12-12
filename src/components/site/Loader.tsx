@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { ease } from "@/lib/motion"
 import { Logo } from "@/components/site/Logo"
 
 const COLS = 8
 /** How long the mark is on screen before the wipe starts, ms. */
 const HOLD = 1600
-const EASE = [0.65, 0, 0.35, 1] as const
 
 /** Plays once per page load — client-side navigation back to Home skips it. */
 let played = false
@@ -63,7 +63,7 @@ export function Loader() {
               className="h-full flex-1 bg-foreground"
               initial={{ y: 0 }}
               animate={leaving && !reduce ? { y: "-100%" } : { y: 0 }}
-              transition={{ duration: 0.9, ease: EASE, delay: 0.25 + (COLS - 1 - i) * 0.06 }}
+              transition={{ duration: 0.9, ease: ease.standard, delay: 0.25 + (COLS - 1 - i) * 0.06 }}
             />
           ))}
 
@@ -71,7 +71,7 @@ export function Loader() {
             className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6 text-background"
             initial={{ opacity: 0, y: 16 }}
             animate={leaving ? { opacity: 0, y: -24 } : { opacity: 1, y: 0 }}
-            transition={{ duration: leaving ? 0.35 : 0.5, ease: EASE }}
+            transition={{ duration: leaving ? 0.35 : 0.5, ease: ease.standard }}
           >
             <Logo className="h-auto w-[clamp(96px,14vw,168px)]" />
             <span className="font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-none tracking-[-0.045em]">

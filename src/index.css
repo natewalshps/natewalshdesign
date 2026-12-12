@@ -96,6 +96,15 @@
   --font-sans: "Hind", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Motion curves: CSS twins of src/lib/motion.ts. Emitted as --ease-* vars and
+   as Tailwind utilities (ease-standard, ease-out-soft, ease-reveal, ease-roll). */
+@theme {
+  --ease-standard: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-reveal: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-roll: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -115,10 +124,27 @@
   }
   .roll > span {
     display: block;
-    transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+    transition: transform 0.45s var(--ease-roll);
   }
-  .roll:hover > span {
+  .roll:hover > span,
+  .roll-host:hover .roll > span,
+  .roll-host:focus-visible .roll > span {
     transform: translateY(-100%);
+  }
+
+  /* Underline that draws in from the left on hover/focus (SmoothUI footer-4's
+     link hover, on our curve). A background gradient rather than ::after, so
+     it wraps across lines. Set --link-line to tint it (e.g. the accent) and --link-thickness to weight it. */
+  .link-grow {
+    background-image: linear-gradient(var(--link-line, currentColor), var(--link-line, currentColor));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% var(--link-thickness, 1px);
+    transition: background-size 0.5s var(--ease-standard), color 0.2s var(--ease-out-soft);
+  }
+  .link-grow:hover,
+  .link-grow:focus-visible {
+    background-size: 100% var(--link-thickness, 1px);
   }
 
   .rules-x {
@@ -140,6 +166,9 @@
     }
     .marquee {
       animation: none;
+    }
+    .link-grow {
+      transition: none;
     }
   }
 }
