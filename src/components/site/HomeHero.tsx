@@ -9,6 +9,7 @@ import {
 } from "motion/react"
 import { ease } from "@/lib/motion"
 import { WordReveal } from "@/components/site/ScrollText"
+import { StackFlow } from "@/components/site/StackFlow"
 
 /** Stepped bottom edge of the hanging curtain — % of viewport height. */
 //const TOP_HEIGHTS = [98, 96, 94, 92, 88, 84, 80, 76]
@@ -158,7 +159,7 @@ export function HomeHero({
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[3] grid h-screen grid-cols-8 items-center px-page">
-        <div className="col-span-8 text-white sm:col-span-6 lg:col-span-6 xl:col-span-7">
+        <div className="col-span-8 text-white sm:col-span-6 lg:col-span-5">
           {eyebrow && (
             <motion.p
               initial={{ opacity: 0, y: 8 }}
@@ -184,6 +185,12 @@ export function HomeHero({
               {subhead}
             </motion.p>
           )}
+        </div>
+
+        {/* Right-centre: how this site is built. Wide screens only — on
+            smaller ones the headline needs the full width. */}
+        <div className="hidden lg:col-span-3 lg:flex lg:justify-end">
+          <StackFlow className="w-full max-w-[440px]" delay={0.8} />
         </div>
       </div>
     </section>
