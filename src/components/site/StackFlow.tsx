@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "motion/react"
 import { ease } from "@/lib/motion"
 import { cn } from "@/lib/utils"
+import { Logo } from "@/components/site/Logo"
 
 /**
  * Hub-and-node diagram of how this site is built: the site in the centre,
@@ -143,11 +144,7 @@ export function StackFlow({ className, delay = 0.6 }: { className?: string; dela
           className="absolute left-1/2 top-1/2 flex aspect-square w-[28%] flex-col items-center justify-center rounded-[30%] border border-white/20 bg-black/70 text-center shadow-[0_0_60px_-10px_rgba(150,214,205,0.45)] backdrop-blur-sm"
         >
           <span className="text-[0.6rem] font-medium uppercase tracking-[0.18em] text-white/55">This site</span>
-          <span className="mt-1 font-display text-[clamp(0.85rem,1.4vw,1.05rem)] font-semibold leading-tight tracking-[-0.02em] text-white">
-            natewalsh
-            <br />
-            design
-          </span>
+          <Logo className="mt-2 h-auto w-[55%] text-white" />
         </motion.div>
 
         {/* Nodes */}
