@@ -197,7 +197,7 @@ natewalshdesign/
 │   ├── components/
 │   │   ├── ui/               ← shadcn primitives
 │   │   ├── layout/            (Header, Footer, PageTransition)
-│   │   └── site/              (Hero, EditorialRows, PillarTag)
+│   │   └── site/              (Hero, EditorialRows, CaseStudyIntro)
 │   └── pages/
 │       ├── Home.tsx
 │       ├── Work.tsx

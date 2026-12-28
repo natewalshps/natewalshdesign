@@ -31,7 +31,7 @@ Everything new is checked against this list before merge.
 |---|---|---|
 | Near-black `#111214` / off-white `#F6F5F2`, light-first, near-black hero band on Home | `src/index.css` `:root` / `.dark` | No SmoothUI CSS may define color. Components only use `bg-background`, `text-foreground`, `bg-primary`, etc. Hard-coded colors (`bg-zinc-900`, `text-white`, gradients) are swapped for tokens on import. |
 | One restrained accent (teal placeholder) used only for links, tags, CTAs, focus ring | `--accent`, `--ring` | Remove decorative accent use (glows, gradient text, orbs) from blocks. |
-| Two families: Montserrat display, Hind body | `--font-display`, `--font-sans` | Replace any `font-*` utilities a block ships with `font-display` / `font-sans`. |
+| Two families: Hind headings, Geist body | `--font-display`, `--font-sans` | Replace any `font-*` utilities a block ships with `font-display` / `font-sans`. |
 | Shared page gutter | `--page-x` / `px-page` | Blocks' `container mx-auto px-4` → `px-page`, so new sections line up with the header and editorial rows. |
 | Radius scale | `--radius` (0.5rem) | Keep `rounded-md/lg` mapped to tokens; strip `rounded-full` pills except where already used (header pill). |
 | Signature easing `cubic-bezier(0.65, 0, 0.35, 1)` + page ease `[0.22, 1, 0.36, 1]` + roll ease `(0.7, 0, 0.2, 1)` | Spread across `Header.tsx`, `Loader.tsx`, `PageTransition.tsx`, `index.css` | **New:** centralize into `src/lib/motion.ts` (§4, Phase 0) and replace SmoothUI's default springs/eases with these tokens. |

@@ -34,6 +34,8 @@
   --accent: oklch(0.55 0.09 190);           /* desaturated teal placeholder */
   --accent-foreground: oklch(0.98 0.003 90);
 
+  --signal: #e2562f;                        /* orange eyebrow bar */
+
   --destructive: oklch(0.55 0.2 25);
   --border: oklch(0.89 0.004 90);
   --input: oklch(0.89 0.004 90);
@@ -83,6 +85,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-signal: var(--signal);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -92,8 +95,10 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Hind", ui-sans-serif, system-ui, sans-serif;
+  /* Hind for headings, Geist for body; the mono is for small field labels. */
+  --font-display: "Hind", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Fragment Mono", ui-monospace, monospace;
 }
 
 /* Motion curves: CSS twins of src/lib/motion.ts. Emitted as --ease-* vars and
