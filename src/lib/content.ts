@@ -33,6 +33,14 @@ export function getPrivateCaseStudy(slug: string) {
   return privateCaseStudies.find((cs) => cs.slug === slug)
 }
 
+/** Private demos left off the Home and Work lists for now; their direct links
+ *  still work. Comment a slug out to list it again. */
+const UNLISTED_PRIVATE_SLUGS = new Set<string>([
+  "pbm-clickable-sales-demo", // waiting on images
+])
+
 export function getPrivateCaseStudies() {
-  return [...privateCaseStudies].sort((a, b) => a.order - b.order)
+  return privateCaseStudies
+    .filter((cs) => !UNLISTED_PRIVATE_SLUGS.has(cs.slug))
+    .sort((a, b) => a.order - b.order)
 }
