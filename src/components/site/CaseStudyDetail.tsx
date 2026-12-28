@@ -2,8 +2,7 @@ import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { motion } from "motion/react"
 import { ease } from "@/lib/motion"
-import { Hero } from "@/components/site/Hero"
-import { PillarTag } from "@/components/site/PillarTag"
+import { CaseStudyIntro } from "@/components/site/CaseStudyIntro"
 import { ParallaxImage } from "@/components/site/ParallaxImage"
 import { PhoneScroll } from "@/components/site/PhoneScroll"
 import { WordReveal } from "@/components/site/ScrollText"
@@ -58,7 +57,7 @@ function SectionBody({ text }: { text: string }) {
   )
 }
 
-/** Full case study layout — hero, meta bar, cover image, narrative
+/** Full case study layout — intro, meta bar, cover image, narrative
  *  sections, gallery. Shared by the public /work/:slug route and the
  *  password-gated private demo route so both stay visually identical. */
 export function CaseStudyDetail({
@@ -68,55 +67,19 @@ export function CaseStudyDetail({
   caseStudy: CaseStudy
   banner?: ReactNode
 }) {
-  const meta = [
-    ["Role", caseStudy.roleTitle],
-    ["Agency", caseStudy.agency],
-    ["Timeline", caseStudy.timeline],
-    ["Team", caseStudy.team],
-  ].filter(([, value]) => value)
-
   return (
     <>
       {banner}
-      <Hero eyebrow={caseStudy.client} headline={caseStudy.name} subhead={caseStudy.dek}>
-        <div className="flex flex-wrap gap-1.5">
-          {caseStudy.pillars.map((pillar) => (
-            <PillarTag key={pillar} pillar={pillar} />
-          ))}
-        </div>
-      </Hero>
-
-      {(meta.length > 0 || caseStudy.outcomeHeadline) && (
-        <section className="border-y border-border/60">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-page py-8 sm:grid-cols-4">
-            {meta.map(([label, value]) => (
-              <div key={label}>
-                <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-                  {label}
-                </p>
-                <p className="mt-1 text-sm">{value}</p>
-              </div>
-            ))}
-            {caseStudy.outcomeHeadline && (
-              <div className="col-span-2 sm:col-span-1">
-                <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-                  Outcome
-                </p>
-                <p className="mt-1 text-sm">{caseStudy.outcomeHeadline}</p>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+      <CaseStudyIntro caseStudy={caseStudy} extendGridUnderHeader={!banner} />
 
       {caseStudy.coverImageUrl && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.7, ease: ease.out }}
-          className="relative aspect-[16/9] w-full overflow-hidden sm:aspect-[21/9]"
+          className="relative aspect-[16/9] w-full overflow-hidden"
         >
-          <ParallaxImage src={caseStudy.coverImageUrl} alt={caseStudy.name} distance={60} />
+          <ParallaxImage src={caseStudy.coverImageUrl} alt={caseStudy.name} />
         </motion.div>
       )}
 
@@ -135,7 +98,7 @@ export function CaseStudyDetail({
               }}
               className="flex flex-col gap-4"
             >
-              <h2 className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
+              <h2 className="font-display text-sm font-semibold uppercase tracking-widest text-muted-foreground">
                 {section.heading}
               </h2>
               <SectionBody text={section.body} />
