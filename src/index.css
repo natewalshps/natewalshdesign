@@ -35,6 +35,7 @@
   --accent-foreground: oklch(0.98 0.003 90);
 
   --signal: #e2562f;                        /* orange eyebrow bar */
+  --surface: #e1dfdb;                       /* foot of the case study bands */
 
   --destructive: oklch(0.55 0.2 25);
   --border: oklch(0.89 0.004 90);
@@ -86,6 +87,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-signal: var(--signal);
+  --color-surface: var(--surface);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
