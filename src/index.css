@@ -13,6 +13,12 @@
   /* Horizontal page gutter — used by the px-page utility, the header and
      the editorial rows so everything lines up on one edge. */
   --page-x: 20px;
+  /* Widest the content gets. Backgrounds still run edge to edge. */
+  --page-max: 1440px;
+  /* Side space that keeps content within --page-max: --page-x until the
+     viewport passes it, then whatever centres the column. The 100% is read
+     where this is used, so only use it on full-width boxes. */
+  --gutter: max(var(--page-x), calc((100% - var(--page-max)) / 2 + var(--page-x)));
 
   --background: oklch(0.98 0.003 90);       /* off-white, ~#F6F5F2 */
   --foreground: oklch(0.16 0.006 285);      /* near-black, ~#111214 */
@@ -187,7 +193,7 @@
 }
 
 @utility px-page {
-  padding-inline: var(--page-x);
+  padding-inline: var(--gutter);
 }
 
 @keyframes marquee-scroll {

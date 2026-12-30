@@ -2,6 +2,8 @@
    Stacks (cover on top) below 48rem. */
 
 .editorial-rows {
+  max-width: var(--page-max);
+  margin-inline: auto;
   border-bottom: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent);
 }
 

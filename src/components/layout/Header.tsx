@@ -142,6 +142,9 @@ export function Header() {
   return (
     <motion.header
       ref={headerRef}
+      // The header is fixed: measure the active pill against it, not the page,
+      // so it doesn't travel vertically when a new page resets the scroll.
+      layoutRoot
       className="pointer-events-none fixed inset-x-0 top-4 z-50 px-page"
       initial={false}
       animate={{ y: shown ? 0 : "calc(-100% - 24px)" }}
@@ -177,11 +180,12 @@ export function Header() {
 
           {/* Desktop nav. Hover: SmoothUI's fluid hover (useFluidHover) drives
               a highlight that glides between links, over our .roll
-              text roll. Active: an accent dot that slides to the new route. */}
+              text roll. Active: a solid pill that slides to the new route
+              (SmoothUI floating-navbar). */}
           <nav
             ref={navRef}
             aria-label="Main"
-            className="relative -mr-2.5 hidden items-center sm:flex"
+            className="relative -mr-2.5 hidden items-center gap-1 sm:flex"
             {...hover.handlers}
           >
             <motion.div
@@ -206,25 +210,25 @@ export function Header() {
                 to={link.to}
                 className={({ isActive }) =>
                   cn(
-                    "roll-host relative flex items-center px-2.5 py-2.5 text-[15px] font-semibold uppercase tracking-[-0.01em] transition-opacity",
-                    !isActive && "opacity-70 hover:opacity-100"
+                    "roll-host relative flex items-center rounded-full px-4 py-2.5 text-[15px] font-semibold uppercase tracking-[-0.01em] transition-[color,opacity] duration-300",
+                    isActive ? "text-background" : "opacity-70 hover:opacity-100"
                   )
                 }
               >
                 {({ isActive }) => (
                   <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-foreground"
+                        transition={{ duration: reduce ? 0 : duration.base, ease: ease.standard }}
+                      />
+                    )}
                     <span className="roll relative">
                       <span>{link.label}</span>
                       <span aria-hidden="true">{link.label}</span>
                     </span>
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-active-dot"
-                        aria-hidden="true"
-                        className="absolute bottom-1 left-1/2 -ml-[2.5px] size-[5px] rounded-full bg-accent"
-                        transition={{ duration: reduce ? 0 : duration.base, ease: ease.standard }}
-                      />
-                    )}
                   </>
                 )}
               </NavLink>
@@ -257,7 +261,7 @@ export function Header() {
               transition={{ duration: reduce ? 0 : 0.45, ease: ease.standard }}
             >
               <nav aria-label="Main" className="border-t border-foreground/10 px-4 pb-6 pt-3">
-                <ul className="flex flex-col">
+                <ul className="-mx-3 flex flex-col gap-1">
                   {links.map((link, i) => (
                     <li key={link.to} className="overflow-hidden">
                       <motion.div
@@ -270,21 +274,12 @@ export function Header() {
                           onClick={() => setOpen(false)}
                           className={({ isActive }) =>
                             cn(
-                              "flex items-baseline justify-between py-2 font-display text-[clamp(2.25rem,11vw,3rem)] font-bold uppercase leading-none tracking-[-0.04em]",
-                              !isActive && "opacity-60 active:opacity-100"
+                              "flex items-center rounded-full px-3 pt-3 pb-1 font-display text-[clamp(2.25rem,11vw,3rem)] font-bold uppercase leading-none tracking-[-0.04em]",
+                              isActive ? "bg-foreground text-background" : "opacity-60 active:opacity-100"
                             )
                           }
                         >
-                          {({ isActive }) => (
-                            <>
-                              <span>{link.label}</span>
-                              {isActive && (
-                                <span aria-hidden="true" className="text-[0.45em] text-accent">
-                                  •
-                                </span>
-                              )}
-                            </>
-                          )}
+                          {link.label}
                         </NavLink>
                       </motion.div>
                     </li>

@@ -11,7 +11,7 @@ export function GridLines({ inset = false, className }: { inset?: boolean; class
       aria-hidden="true"
       className={cn(
         "pointer-events-none absolute inset-y-0 grid grid-cols-8",
-        inset ? "inset-x-[var(--page-x)] border-r border-foreground/[0.07]" : "inset-x-0",
+        inset ? "inset-x-[var(--gutter)] border-r border-foreground/[0.07]" : "inset-x-0",
         className
       )}
     >
