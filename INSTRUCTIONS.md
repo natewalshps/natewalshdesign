@@ -90,8 +90,11 @@ The site is statically generated from Notion at build time (no client-side Notio
 | Outcome Headline | Rich text | The single biggest result, shown large on the card hover and case study meta bar |
 | Cover Image URL | URL | Hero image (site-relative path into `public/case-studies/<slug>/`) |
 | Gallery | Rich text | One site-relative image path per line — additional visual evidence rendered as a grid at the bottom of the case study |
+| Stats | Rich text | Optional outcome figures, one `value \| label` per line (three reads best) |
 | Order | Number | Manual sort on index page |
 | Published | Checkbox | Gates visibility on the live site |
+
+Page layout: Executive Summary, the numbered sections, then Outcome & Impact. Gallery images are dealt across the numbered sections in order (up to 3, 4, 2 and 1), and each section's image count picks its layout. "Visual Evidence" text is not shown.
 
 Page body: Heading 1/2/3 blocks define section titles (e.g. "The Problem," "My Role," "The Approach," "The Outcome" — or any headings Nate wants; the parser doesn't enforce a fixed set). Paragraph, bulleted/numbered list, and quote blocks under a heading accumulate as that section's body text.
 

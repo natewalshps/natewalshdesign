@@ -9,6 +9,15 @@ export type ContentFlag = "Both" | "Portfolio" | "LinkedIn" | "Archive" | ""
 export interface CaseStudySection {
   heading: string
   body: string
+  /** Images shown under this section. Without them, sections share the
+   *  gallery (see lib/case-study). */
+  images?: string[]
+}
+
+/** A large figure in the Outcome & Impact band, e.g. "6" / "person team". */
+export interface CaseStudyStat {
+  value: string
+  label: string
 }
 
 /** A full-length mobile comp shown scrolling inside a phone frame
@@ -45,6 +54,9 @@ export interface CaseStudy {
    *  Notion "Mobile Screens" property: one per line, `path | heading | body`
    *  (heading and body optional). */
   mobileScreens?: MobileScreen[]
+  /** Optional outcome figures, three reads best. Notion "Stats" property:
+   *  one per line, `value | label`. */
+  stats?: CaseStudyStat[]
   /** Parsed from the Notion page body — one entry per H2 section
    *  (Executive Summary, Context, Your Role, Key Insights, Design
    *  Decisions, Visual Evidence, Outcome & Impact). See

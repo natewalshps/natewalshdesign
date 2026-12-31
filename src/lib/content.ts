@@ -44,3 +44,13 @@ export function getPrivateCaseStudies() {
     .filter((cs) => !UNLISTED_PRIVATE_SLUGS.has(cs.slug))
     .sort((a, b) => a.order - b.order)
 }
+
+/** Where "Next case study" goes: the following one in the same list (public or
+ *  private demos), wrapping around, or the Work index if there's no other. */
+export function getNextCaseStudyPath(slug: string) {
+  const isPrivate = Boolean(getPrivateCaseStudy(slug))
+  const list = isPrivate ? getPrivateCaseStudies() : getCaseStudies()
+  const next = list[(list.findIndex((cs) => cs.slug === slug) + 1) % list.length]
+  if (!next || next.slug === slug) return "/work"
+  return isPrivate ? `/work/private/${next.slug}` : `/work/${next.slug}`
+}

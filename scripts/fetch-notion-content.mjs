@@ -63,6 +63,14 @@ function parseMobileScreens(prop) {
   })
 }
 
+// "Stats": one outcome figure per line, `value | label`.
+function parseStats(prop) {
+  return linesToArray(prop).flatMap((line) => {
+    const [value, label] = line.split("|").map((part) => part.trim())
+    return value && label ? [{ value, label }] : []
+  })
+}
+
 // --- Page body -> structured sections -------------------------------
 
 function blockRichTextToMarkdown(richTextArr = []) {
@@ -164,6 +172,7 @@ async function fetchCaseStudies(notion) {
       coverImageUrl: p["Cover Image URL"]?.url ?? "",
       gallery: linesToArray(p["Gallery"]),
       mobileScreens: parseMobileScreens(p["Mobile Screens"]),
+      stats: parseStats(p["Stats"]),
       sections,
       order: p["Order"]?.number ?? 0,
       published: true,

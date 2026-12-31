@@ -1,65 +1,55 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { motion } from "motion/react"
-import { ease } from "@/lib/motion"
+import { ease, rise } from "@/lib/motion"
 import { CaseStudyIntro } from "@/components/site/CaseStudyIntro"
-import { ParallaxImage } from "@/components/site/ParallaxImage"
+import { CaseStudyMedia } from "@/components/site/CaseStudyMedia"
+import { CaseStudyProse, InlineMarkdown } from "@/components/site/CaseStudyProse"
+import { GridLines } from "@/components/site/GridLines"
 import { PhoneScroll } from "@/components/site/PhoneScroll"
-import { WordReveal } from "@/components/site/ScrollText"
+import { ScrollHighlight } from "@/components/site/ScrollText"
+import { getCaseStudyLayout } from "@/lib/case-study"
+import { getNextCaseStudyPath } from "@/lib/content"
+import { cn } from "@/lib/utils"
 import type { CaseStudy } from "@/lib/types"
 
-/** Public case studies without the "AI Healthcare" pillar that are still
- *  healthcare / life-sciences work. */
-const HEALTHCARE_SLUGS = new Set(["genentech", "walgreens", "mgbhp", "elevance-health", "bio-partnering"])
+const EYEBROW = "text-xs font-medium uppercase leading-[1.2] tracking-[0.18em] text-muted-foreground"
+const BAND = "bg-gradient-to-b from-background to-surface"
 
-function isHealthcare(caseStudy: CaseStudy) {
-  return caseStudy.pillars.includes("AI Healthcare") || HEALTHCARE_SLUGS.has(caseStudy.slug)
-}
+const reveal = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.6, ease: ease.out },
+} as const
 
-/** Renders a section body that may contain simple `[text](url)` markdown
- *  links (the only markdown the Notion sync preserves) and blank-line
- *  paragraph breaks. Good enough for case study prose without pulling in
- *  a full markdown renderer. */
-function SectionBody({ text }: { text: string }) {
-  const linkPattern = /\[([^\]]+)\]\(([^)]+)\)/g
+/** The cover, standing on a soft band that it runs off the bottom of. */
+function Figure({ caseStudy }: { caseStudy: CaseStudy }) {
+  const isLogo = /logo\.(png|svg)$/i.test(caseStudy.coverImageUrl)
+
   return (
-    <>
-      {text.split(/\n\n+/).map((paragraph, i) => {
-        const parts: ReactNode[] = []
-        let lastIndex = 0
-        let match: RegExpExecArray | null
-        linkPattern.lastIndex = 0
-        while ((match = linkPattern.exec(paragraph))) {
-          if (match.index > lastIndex) {
-            parts.push(paragraph.slice(lastIndex, match.index))
-          }
-          parts.push(
-            <a
-              key={match.index}
-              href={match[2]}
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-4 hover:no-underline"
-            >
-              {match[1]}
-            </a>
-          )
-          lastIndex = match.index + match[0].length
-        }
-        if (lastIndex < paragraph.length) parts.push(paragraph.slice(lastIndex))
-        return (
-          <p key={i} className="text-lg leading-relaxed sm:text-xl">
-            {parts}
-          </p>
-        )
-      })}
-    </>
+    <motion.div {...rise(0.55)} className={cn("px-page pt-12", BAND)}>
+      <div
+        className={cn(
+          "mx-auto aspect-[1120/705] w-full max-w-[1120px] overflow-hidden rounded-t-xl shadow-[0_4px_12px_rgba(0,0,0,0.15)]",
+          isLogo && "bg-white"
+        )}
+      >
+        <img
+          src={caseStudy.coverImageUrl}
+          alt={caseStudy.name}
+          className={cn("h-full w-full", isLogo ? "object-contain" : "object-cover")}
+          style={{ objectPosition: caseStudy.coverPosition ?? (isLogo ? "center" : "top") }}
+        />
+      </div>
+    </motion.div>
   )
 }
 
-/** Full case study layout — intro, meta bar, cover image, narrative
- *  sections, gallery. Shared by the public /work/:slug route and the
- *  password-gated private demo route so both stay visually identical. */
+/** Full case study layout: intro, cover, executive summary, numbered
+ *  sections with their images, then outcome and the next case study. Shared
+ *  by the public /work/:slug route and the password-gated private demo route
+ *  so both stay visually identical. */
 export function CaseStudyDetail({
   caseStudy,
   banner,
@@ -67,45 +57,58 @@ export function CaseStudyDetail({
   caseStudy: CaseStudy
   banner?: ReactNode
 }) {
+  const { summary, sections, outcome } = getCaseStudyLayout(caseStudy)
+  const stats = caseStudy.stats ?? []
+  const nextPath = getNextCaseStudyPath(caseStudy.slug)
+
   return (
     <>
       {banner}
       <CaseStudyIntro caseStudy={caseStudy} extendGridUnderHeader={!banner} />
 
-      {caseStudy.coverImageUrl && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.7, ease: ease.out }}
-          className="relative aspect-[16/9] w-full overflow-hidden"
-        >
-          <ParallaxImage src={caseStudy.coverImageUrl} alt={caseStudy.name} />
-        </motion.div>
+      {caseStudy.coverImageUrl && <Figure caseStudy={caseStudy} />}
+
+      {summary && (
+        <section className="relative px-page py-20 lg:py-[120px]">
+          <GridLines inset />
+          <div className="relative">
+            <h2 className={EYEBROW}>Executive summary</h2>
+            <ScrollHighlight
+              as="p"
+              text={summary}
+              className="mt-7 max-w-[1100px] font-display text-[clamp(1.75rem,3.125vw,2.8125rem)] font-semibold leading-[1.12] tracking-[-0.02em]"
+            />
+          </div>
+        </section>
       )}
 
-      <section className="mx-auto max-w-3xl px-page py-24 sm:py-32">
-        <div className="flex flex-col gap-20 sm:gap-24">
-          {caseStudy.sections.map((section, index) => (
-            <motion.div
-              key={section.heading}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{
-                duration: 0.6,
-                delay: index * 0.08,
-                ease: ease.out,
-              }}
-              className="flex flex-col gap-4"
-            >
-              <h2 className="font-display text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-                {section.heading}
-              </h2>
-              <SectionBody text={section.body} />
-            </motion.div>
+      {sections.length > 0 && (
+        <div className="relative">
+          <GridLines inset />
+          {sections.map((section, i) => (
+            <section key={section.heading} className="relative flex flex-col gap-2.5 px-page pb-8">
+              <div className="grid items-start gap-6 border-t border-foreground pt-12 pb-8 lg:grid-cols-2 lg:gap-8">
+                {/* Holds its place while a long body scrolls past. */}
+                <div className="flex flex-col gap-3 tracking-[-0.02em] lg:sticky lg:top-28">
+                  <p
+                    aria-hidden="true"
+                    className="font-display text-[1.75rem] font-semibold leading-[1.2] text-muted-foreground"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </p>
+                  <h2 className="font-display text-[clamp(2.5rem,4.45vw,4rem)] font-bold leading-none">
+                    {section.heading}
+                  </h2>
+                </div>
+                <motion.div {...reveal}>
+                  <CaseStudyProse text={section.body} />
+                </motion.div>
+              </div>
+              <CaseStudyMedia images={section.images} label={`${caseStudy.name}: ${section.heading}`} />
+            </section>
           ))}
         </div>
-      </section>
+      )}
 
       {caseStudy.mobileScreens?.map((screen, i) => (
         <PhoneScroll
@@ -120,40 +123,44 @@ export function CaseStudyDetail({
         </PhoneScroll>
       ))}
 
-      {caseStudy.gallery.length > 0 && (
-        <section className="mx-auto max-w-6xl px-page pb-24 sm:pb-32">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {caseStudy.gallery.map((src, i) => (
-              <motion.img
-                key={src}
-                src={src}
-                alt={`${caseStudy.name} visual evidence ${i + 1}`}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.5, delay: i * 0.04, ease: ease.out }}
-                className="w-full rounded-lg object-cover"
-                loading="lazy"
-              />
-            ))}
-          </div>
-        </section>
-      )}
+      <section className={cn("px-page py-12", BAND)}>
+        {outcome.statement && (
+          <>
+            <h2 className={EYEBROW}>Outcome &amp; impact</h2>
+            <motion.p
+              {...reveal}
+              className="mt-8 max-w-[1100px] font-display text-[clamp(1.75rem,3.125vw,2.8125rem)] font-semibold leading-[1.12] tracking-[-0.02em]"
+            >
+              <InlineMarkdown text={outcome.statement} />
+            </motion.p>
+            {outcome.detail && <CaseStudyProse text={outcome.detail} className="mt-10 max-w-2xl" />}
+          </>
+        )}
 
-      {isHealthcare(caseStudy) && (
-        <section className="border-t border-border/60 px-page py-[18vh]">
-          <WordReveal
-            text="Building something complex in healthcare? Let's talk."
-            className="max-w-[20ch] font-display text-[clamp(2rem,5vw,4.2rem)] font-semibold leading-[1.05] tracking-[-0.03em]"
-          />
+        {stats.length > 0 && (
+          <motion.ul {...reveal} className="grid gap-12 py-[72px] md:grid-cols-3 md:gap-8">
+            {stats.map((stat) => (
+              <li key={stat.label} className="flex flex-col items-center gap-3 pt-6 text-center">
+                <span className="font-display text-[clamp(4.5rem,9.7vw,8.75rem)] font-bold leading-[0.9] tracking-[-0.05em] text-accent">
+                  {stat.value}
+                </span>
+                <span className="text-base font-semibold uppercase leading-[1.1] tracking-[-0.03em] opacity-80">
+                  {stat.label}
+                </span>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+
+        <div className={cn("border-t border-foreground pt-12", stats.length === 0 && "mt-[72px]")}>
           <Link
-            to="/contact"
-            className="mt-10 inline-flex items-center gap-3 rounded-full bg-foreground px-7 py-4 text-sm font-semibold uppercase tracking-wide text-background transition-transform hover:scale-[1.03]"
+            to={nextPath}
+            className="link-grow pb-1 text-[15px] font-semibold uppercase leading-none tracking-[-0.02em]"
           >
-            Get in touch →
+            Next case study <span aria-hidden="true">→</span>
           </Link>
-        </section>
-      )}
+        </div>
+      </section>
     </>
   )
 }

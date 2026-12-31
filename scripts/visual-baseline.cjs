@@ -7,8 +7,6 @@
  *
  * Needs Playwright (`npm i -D playwright` locally if it isn't installed globally).
  * Runs with reduced motion so entrance animations don't make the shots flaky.
- * The case study cover uses a scroll-linked parallax spring that settles a
- * pixel or two differently on each load, so expect small diffs there.
  */
 const { chromium } = require("playwright")
 

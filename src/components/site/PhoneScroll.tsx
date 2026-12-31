@@ -146,7 +146,7 @@ export function PhoneScroll({
 
   return (
     <section className="relative">
-      {renderCopy("mx-auto flex px-page pt-24 lg:hidden")}
+      {renderCopy("mx-auto flex px-[var(--page-x)] pt-24 lg:hidden")}
       <div
         ref={trackRef}
         className="relative"
@@ -154,7 +154,7 @@ export function PhoneScroll({
       >
         <div
           className={cn(
-            "mx-auto grid max-w-6xl items-center gap-20 px-page",
+            "mx-auto grid max-w-6xl items-center gap-20 px-[var(--page-x)]",
             hasCopy && "lg:grid-cols-2",
             pinned ? "sticky top-0 h-svh" : "py-16 lg:py-24"
           )}

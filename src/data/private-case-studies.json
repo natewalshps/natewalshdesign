@@ -56,6 +56,11 @@
   },
   {
     "slug": "benefit-central-future-vision-strategy",
+    "stats": [
+      { "value": "6", "label": "person cross-functional team" },
+      { "value": "4", "label": "experience principles" },
+      { "value": "Q2 ’26", "label": "QBR key unlock" }
+    ],
     "name": "Benefit Central Future Vision Strategy",
     "agency": "Publicis Sapient",
     "client": "OptumRx",
