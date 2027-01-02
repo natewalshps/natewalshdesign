@@ -2,19 +2,11 @@ import { motion } from "motion/react"
 import { GridLines } from "@/components/site/GridLines"
 import { WordReveal } from "@/components/site/ScrollText"
 import { rise } from "@/lib/motion"
-import { cn } from "@/lib/utils"
 import type { CaseStudy } from "@/lib/types"
 
 /** Top of a case study: eyebrow, oversized title, dek in the right half and
  *  the ruled meta bar, over the eight-column grid. */
-export function CaseStudyIntro({
-  caseStudy,
-  extendGridUnderHeader = true,
-}: {
-  caseStudy: CaseStudy
-  /** Run the grid up behind the fixed header. Off when something sits above. */
-  extendGridUnderHeader?: boolean
-}) {
+export function CaseStudyIntro({ caseStudy }: { caseStudy: CaseStudy }) {
   const eyebrow = [caseStudy.client, ...caseStudy.pillars].filter(Boolean).join(" · ")
   const meta = [
     ["Role", caseStudy.roleTitle],
@@ -26,7 +18,8 @@ export function CaseStudyIntro({
   return (
     <>
       <section className="relative px-page pt-12 pb-8 sm:pt-[72px]">
-        <GridLines inset className={cn(extendGridUnderHeader && "-top-[86px]")} />
+        {/* The grid runs up behind the fixed header. */}
+        <GridLines inset className="-top-[86px]" />
         <div className="relative">
           <motion.div {...rise(0, 8)} className="flex items-center gap-2">
             <span aria-hidden="true" className="h-5 w-1 shrink-0 bg-signal" />
