@@ -1,4 +1,3 @@
-import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { motion } from "motion/react"
 import { ease, rise } from "@/lib/motion"
@@ -48,23 +47,16 @@ function Figure({ caseStudy }: { caseStudy: CaseStudy }) {
 
 /** Full case study layout: intro, cover, executive summary, numbered
  *  sections with their images, then outcome and the next case study. Shared
- *  by the public /work/:slug route and the password-gated private demo route
+ *  by the public /work/:slug route and the private demo route
  *  so both stay visually identical. */
-export function CaseStudyDetail({
-  caseStudy,
-  banner,
-}: {
-  caseStudy: CaseStudy
-  banner?: ReactNode
-}) {
+export function CaseStudyDetail({ caseStudy }: { caseStudy: CaseStudy }) {
   const { summary, sections, outcome } = getCaseStudyLayout(caseStudy)
   const stats = caseStudy.stats ?? []
   const nextPath = getNextCaseStudyPath(caseStudy.slug)
 
   return (
     <>
-      {banner}
-      <CaseStudyIntro caseStudy={caseStudy} extendGridUnderHeader={!banner} />
+      <CaseStudyIntro caseStudy={caseStudy} />
 
       {caseStudy.coverImageUrl && <Figure caseStudy={caseStudy} />}
 

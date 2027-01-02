@@ -25,10 +25,10 @@ export function getContent(key: string, fallback = "") {
   return data.content[key] ?? fallback
 }
 
-/** Password-gated client demos — not part of the public Notion-published
+/** Client demos — not part of the public Notion-published
  *  set, so they're excluded from getCaseStudies()/getFeaturedCaseStudies()
  *  and never appear in the public Work index. Reached only via their
- *  direct /work/private/:slug link behind PasswordGate. */
+ *  direct /work/private/:slug link. */
 export function getPrivateCaseStudy(slug: string) {
   return privateCaseStudies.find((cs) => cs.slug === slug)
 }
